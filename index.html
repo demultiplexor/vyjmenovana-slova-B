@@ -208,12 +208,12 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
 </dialog>
 
 <dialog class="parent-guide" id="resetProgress" aria-labelledby="resetProgressTitle" aria-describedby="resetProgressDescription">
-  <div class="guide-top"><h2 id="resetProgressTitle">Začít od začátku?</h2></div>
+  <div class="guide-top"><h2 id="resetProgressTitle">Smazat celkové skóre a postup?</h2></div>
   <form class="guide-body" id="resetProgressForm">
     <p id="resetProgressDescription">V tomto prohlížeči se smažou všechna skóre, časové rekordy, splněné úrovně i historie procvičování. Nastavení zvuku zůstane.</p>
     <p id="resetProgressError" role="alert" hidden>Uložený postup se nepodařilo smazat.</p>
     <button class="action secondary" id="cancelProgressReset" type="button" autofocus>Zrušit</button>
-    <button class="action" type="submit">Smazat postup</button>
+    <button class="action" type="submit">Smazat skóre a postup</button>
   </form>
 </dialog>
 
@@ -675,7 +675,7 @@ function showRecords(last=lastResult){
   const reset=document.createElement('button');
   reset.type='button';
   reset.className='action secondary';
-  reset.textContent='Začít od začátku';
+  reset.textContent='Smazat celkové skóre a postup';
   reset.setAttribute('aria-haspopup','dialog');
   reset.addEventListener('click',()=>{
     $('resetProgressError').hidden=true;
