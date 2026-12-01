@@ -32,9 +32,6 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3p
   text-wrap:balance;
 }
 .startbox #startRules{margin-block:8px}
-.quiz-result{margin:10px 0}
-.quiz-result .quiz-history{margin:6px 0}
-.quiz-result small{display:block;color:#685d43;font-weight:600}
 .startbox details{max-inline-size:68ch;margin:6px auto}
 .startbox summary{padding:5px;color:#516447;font-size:14px;cursor:pointer}
 .startbox details p{line-height:1.45;text-wrap:pretty}
@@ -294,10 +291,6 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <h2 id="resultTitle"></h2>
     <p id="resultStats" class="result-summary"></p>
     <p id="resultText"></p>
-    <div class="quiz-result" id="quizResult" hidden>
-      <strong id="quizResultLabel"></strong>
-      <small id="quizResultLegend" hidden>Žlutě jsou věty s chybou nebo nápovědou.</small>
-    </div>
     <section class="scorebook" id="finalScore" aria-label="Celkové skóre"></section>
     <div>
       <p id="roundNote" hidden></p>
@@ -324,6 +317,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <h2>💎 Doplň správné písmenko</h2>
     <p class="quiz-counter" id="quizCounter"></p>
     <div class="quiz-history" id="quizHistory" aria-hidden="true"></div>
+    <small id="quizResultLegend" hidden>Žlutě jsou věty s chybou nebo nápovědou.</small>
     <p class="quiz-sentence" id="quizSentence"></p>
     <div class="answer-row" id="answers"></div>
     <p class="quiz-explanation" id="quizExplanation">Vyber jedno ze dvou písmenek.</p>
@@ -873,7 +867,6 @@ function prepare(n,round=1,carry=3){
   $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove()); shooterWords=[]; shooterTargetIndex=0; lives=initialLives;points=0;wave=0;missed=0;
   closeHint(); updateLevels(); updateTime(); progress();
   $('startbox').hidden=false; $('play').hidden=true; $('result').hidden=true; $('menuScore').hidden=false; showRecords();
-  $('quizResult').hidden=true;
   checkForUpdate();
   const desc=[
     '',
@@ -909,7 +902,6 @@ function start(){
   if(level===1 && order.every((x,i)=>x===i)) order.reverse();
   if(level===3){
     const used=new Set();quiz=shuffle([...adaptivePick(exercises.filter(q=>'yý'.includes(q.letter)),6,used),...adaptivePick(exercises.filter(q=>'ií'.includes(q.letter)),6,used)]);
-    $('quizCounter').after($('quizHistory'));
   }
   if(level===5)bridgeQuestions=shuffle(adaptivePick(twins,10,new Set()));
   phase='running'; document.body.classList.add('game-running','level-'+level);window.scrollTo(0,0); startTime=performance.now();
@@ -1027,8 +1019,13 @@ function renderQuiz(){
   const box=$('answers');
   box.replaceChildren();
   renderQuizHistory();
-  $('quizCounter').textContent='Věta '+(quizIndex+1)+' z '+quiz.length;
+  const completed=quizIndex===quiz.length;
+  const clean=quizResults.filter(Boolean).length;
+  $('quizCounter').textContent=completed?clean+' z '+quiz.length+' vět bez chyby a nápovědy':'Věta '+(quizIndex+1)+' z '+quiz.length;
+  $('quizResultLegend').hidden=!completed||clean===quiz.length;
+  $('quizExplanation').hidden=completed;
   const sentence=$('quizSentence'); sentence.replaceChildren();
+  if(completed){sentence.textContent='Všechna písmenka jsou doplněná!';return;}
   const q=quiz[quizIndex], [before,after] = q.sentence.split('_');noteShown(q);
   sentence.append(document.createTextNode(before));
   const blank=document.createElement('span'); blank.className='blank'; blank.textContent='_';
@@ -1179,16 +1176,7 @@ function finish(){
   finalTime=elapsed(); phase='finished';document.body.classList.remove('game-running');stopGameLoops();
   const remaining = limits[level]-finalTime-penalty; const win = remaining>=0;
   closeHint(); $('hintBtn').disabled=true; updateTime();
-  if(level===3){
-    const clean=quizResults.filter(Boolean).length;
-    renderQuizHistory();
-    $('quizResultLabel').textContent=clean+' z '+quiz.length+' vět bez chyby a nápovědy';
-    $('quizResultLabel').after($('quizHistory'));
-    $('quizResultLegend').hidden=clean===quiz.length;
-    $('quizResult').hidden=false;
-    $('board3').hidden=true;
-    progress();
-  }else if(level===2)render();
+  if(level===2||level===3)render();
   $('menuScore').hidden=true; recordResult(win); $('result').hidden=false; $('result').className='result '+(win?'win':'fail');
   $('reward').innerHTML = win ? (level===3?'<span class="gem" aria-label="Diamant">💎</span>'+trophy:level===4?'🏹'+trophy:trophy) : '<span style="font-size:52px" aria-hidden="true">⛏</span>';
   $('resultTitle').textContent = win ? ['','Zlatý pohár! První výprava splněna!','Zlatý pohár! Lovec slov!','Diamantový písař!','Mistr střelec!'][level] : 'Všechno správně!';
