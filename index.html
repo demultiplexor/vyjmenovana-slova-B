@@ -32,6 +32,13 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3p
   text-wrap:balance;
 }
 .startbox #startRules{margin-block:8px}
+.quiz-result{margin:10px 0}
+.quiz-result .quiz-history{margin:6px 0}
+.quiz-result small{display:block;color:#685d43;font-weight:600}
+.startbox details{max-inline-size:68ch;margin:6px auto}
+.startbox summary{padding:5px;color:#516447;font-size:14px;cursor:pointer}
+.startbox details p{line-height:1.45;text-wrap:pretty}
+@media(min-width:701px) and (pointer:fine){.startbox details{margin-block:0}.startbox summary{padding-block:2px;line-height:1.15}}
 .update-notice{margin:16px auto 0;padding-top:12px;border-top:1px solid #cad7b5}
 h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .words,.slots{display:grid;gap:5px}.word,.slot{width:100%;min-height:37px;border-radius:3px;text-align:left;padding:6px 10px;display:flex;align-items:center;gap:8px}
@@ -39,7 +46,7 @@ h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 
 .slot{background:#f0f3e7;border:2px dashed #9aa88a}.slot.over{background:#e5f5ff;border-color:#438abb}.slot.correct{background:#d7f0bc;border:2px solid #71a64b;cursor:default}.slot.wrong{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}
 .number{font-size:13px;min-width:24px;color:#516447;font-variant-numeric:tabular-nums}.placeholder{color:#697565;font-size:13px;font-weight:500}.check{margin-left:auto;color:#367125}.empty{font-size:14px;color:#516447;padding:12px}.celebrate{font-size:20px}
 .hint{background:#fff6cc;border:2px solid #c5a74d;padding:12px;margin:12px 0;border-radius:4px}.hint ol{columns:2;padding-left:28px;margin:6px 0}.hint li{padding:3px 0;break-inside:avoid}
-.levelbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.level{background:#fffdf0;border:2px solid #78925b;padding:10px 14px;border-radius:4px;box-shadow:0 3px #78925b}.level.active{background:#d7f0bc;border-color:#487e32;box-shadow:0 3px #487e32}.level:disabled,.action:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.levelbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px}.level{background:#fffdf0;border:2px solid #78925b;padding:10px 14px;border-radius:4px;box-shadow:0 3px #78925b}.level.active{background:#d7f0bc;border-color:#487e32;box-shadow:0 3px #487e32}.level:disabled,.action:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#fffdf0;border:2px solid #7f9e57;border-radius:4px;padding:9px 12px}.stat small{display:block;color:#54634a;font-size:12px}.stat strong{font-size:clamp(20px,4vw,30px);font-variant-numeric:tabular-nums}.stat.negative{border-color:#b94a36;background:#ffebe5;color:#8c2920}
 .rules{font-size:13px;font-weight:500;color:#526348;margin:8px 0}.clockbar{height:9px;background:#d7e5cd;border:1px solid #78925b;overflow:hidden;border-radius:2px}.clockbar div{height:100%;background:#79b74e;transition:width .12s linear}.clockbar.low div{background:#ce7651}
 .choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.choice-grid .word{justify-content:center;text-align:center;min-height:54px}.word.found{background:#d7f0bc;border-color:#71a64b;box-shadow:none;cursor:default}.word.wrong{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}
@@ -78,10 +85,25 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:700px), (pointer:coarse) and (max-height:600px){body.game-running.level-4 #board4 h2{display:none}body.game-running.level-4 .shooter-head{margin:2px 0 5px}body.game-running.level-4 .stats{margin:2px 0 4px}body.game-running.level-4 .stat strong{font-size:20px}body.game-running.level-4 .stat{padding:4px 6px}}
 @media(max-width:1000px) and (max-height:480px) and (orientation:landscape){body.game-running.level-4 #hud .stat{display:flex;justify-content:center;align-items:center;gap:8px}body.game-running.level-4 #hud .stat strong{font-size:16px}body.game-running.level-4 #hud .stat small{font-size:10px}body.game-running.level-4 .toolbar .action{min-height:40px}body.game-running.level-4 #message{font-size:12px;margin:2px 0;height:28px;min-height:28px}body.game-running.level-4 .shooter-head{grid-template-columns:2fr 1fr 1fr 1fr;align-items:center}body.game-running.level-4 #targetLabel{grid-column:auto;flex-wrap:wrap}body.game-running.level-4 .shooter-head .shooter-target{font-size:13px}body.game-running.level-4 .shooter-head .tiny{font-size:10px}}
 
-.scorebook{background:#fff8dc;border:2px solid #b88d55;border-radius:5px;padding:12px;margin:12px 0;text-align:center}.scorebook h2{margin:0 0 5px;font-size:18px}.score-total{font-size:clamp(24px,6vw,36px);font-weight:850;font-variant-numeric:tabular-nums;color:#765416}.score-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.score-cell{background:#fffdf0;border:1px solid #c5aa6e;border-radius:4px;padding:7px 3px;font-size:12px}.score-cell strong{display:block;font-size:18px}.scorebook small{font-weight:500;line-height:1.35;display:block}.scorebook .action{margin:8px 0 0;font-size:13px}.scorebook .newscore{font-weight:750;margin:8px 0}.game-running #menuScore{display:none!important}@media(max-width:700px){.scorebook{padding:9px}.score-cell strong{font-size:16px}.score-cell{font-size:11px}}
-.level-status{display:block;font-size:12px;font-weight:650;color:#685d43;line-height:1.3;margin-top:3px}.completed .level-status{color:#2c641e}.level.completed,.score-cell.completed{border-color:#71a64b}.level.completed:not(.active){background:#e8f6d5}.level{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.score-cell{min-height:84px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font:inherit;font-size:13px;overflow-wrap:anywhere;cursor:pointer}.score-cell.completed{background:#e8f6d5}.overall-track{height:12px;background:#fffdf0;border:1px solid #b88d55;border-radius:4px;overflow:hidden;margin:6px auto;max-width:400px}.overall-track>div{height:100%;background:#79b74e}.completion-count{font-weight:750}.missing-levels{font-size:14px;line-height:1.4;margin:8px 0}@media(max-width:700px){.score-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.score-cell{min-height:78px}.level-status{font-size:11px}.level{min-height:55px}.sound-toggle{min-height:44px}}
+.scorebook{background:#fff8dc;border:2px solid #b88d55;border-radius:5px;padding:10px 12px;margin:12px 0;text-align:center}
+.score-overview{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 12px;line-height:1.2}
+.score-overview h2{margin:0;font-size:16px}
+.score-total{font-size:clamp(20px,4.4vw,28px);font-weight:850;font-variant-numeric:tabular-nums;color:#765416}
+.completion-count{font-size:13px;font-weight:650;color:#685d43}
+.progress-footer{margin:24px 0 2px;text-align:center}
+.progress-footer .action{min-height:44px;font-size:13px}
+.game-running .progress-footer{display:none}
+.scorebook .newscore{font-weight:750;margin:0 0 7px}
+.game-running #menuScore{display:none!important}
+.level{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.levelbar .level{min-width:0;gap:3px}
+.level-status{font-size:12px;font-weight:650;color:#685d43;line-height:1.3}
+.level-records{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 6px;font-size:12px;font-variant-numeric:tabular-nums;color:#51472e}
+.level-records>span,.level-records>strong{white-space:nowrap}
+.completed .level-status{color:#2c641e}.level.completed{border-color:#71a64b}.level.completed:not(.active){background:#e8f6d5}
+@media(max-width:700px){.scorebook{padding:9px}.level-status{font-size:11px}.level{min-height:55px}.sound-toggle{min-height:44px}}
 
-.bridge-scene{position:relative;overflow:hidden;height:clamp(125px,25vw,220px);background:#c9ecfa;border:2px solid #79965a;border-radius:4px;margin:6px auto 16px;max-width:760px}.bridge-water{position:absolute;inset:50% 0 0;background:repeating-linear-gradient(0deg,#429fcb 0 10px,#58b7dc 10px 20px)}.bridge-bank{position:absolute;bottom:0;width:13%;height:50%;background:repeating-linear-gradient(90deg,#956641 0 15px,#a67a4d 15px 30px);border-top:14px solid #79b74e}.bridge-bank.left{left:0}.bridge-bank.right{right:0}.bridge-blocks{position:absolute;left:13%;right:13%;top:50%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:20px}.bridge-block{border:1px dashed #438db2;background:#ffffff25}.bridge-block.built{border:1px solid #704b2a;background:repeating-linear-gradient(0deg,#b5834c 0 5px,#d1a26d 5px 10px);box-shadow:0 3px #805337;animation:rise .25s}.bridge-hero{position:absolute;width:24px;height:40px;top:calc(50% - 40px);left:6%;transform:translateX(-50%);transition:left .4s ease;z-index:2;image-rendering:pixelated}.bridge-chest{position:absolute;right:3%;top:calc(50% - 27px);width:32px;height:27px;background:#a66b32;border:3px solid #684020;border-top:8px solid #e8ad48;box-shadow:0 2px #684020;text-align:center;line-height:15px}.bridge-chest.open{background:#ffda69;animation:rise .5s}.bridge-creeper,.bridge-blast{position:absolute;top:calc(50% - 32px);transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;z-index:3}.bridge-creeper{font-size:24px}.bridge-blast{font-size:30px;top:calc(50% - 48px)}.bridge-creeper.show,.bridge-blast.show{opacity:1;transform:translateX(-50%) scale(1);transition:transform .18s ease,opacity .18s ease}.bridge-answer{width:auto;min-width:110px;min-height:60px;font-size:clamp(19px,5vw,29px);justify-content:center;text-align:center;cursor:pointer}.bridge-answers{flex-wrap:wrap;gap:10px}.bridge-info{font-size:15px;color:#516447}.bridge-question{margin:12px auto;font-size:clamp(22px,5vw,34px);line-height:1.45}.bridge-panel{text-align:center}.bridge-panel .quiz-explanation{font-size:14px}.bridge-panel .answer-row{margin:12px 0}.score-grid{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:700px){.score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bridge-scene{height:135px;margin-bottom:8px}.bridge-panel{padding:10px}.bridge-answer{min-height:54px;min-width:0;flex:1}.bridge-question{font-size:24px;margin:10px auto}.bridge-panel h2{margin-bottom:5px}}
+.bridge-scene{position:relative;overflow:hidden;height:clamp(125px,25vw,220px);background:#c9ecfa;border:2px solid #79965a;border-radius:4px;margin:6px auto 16px;max-width:760px}.bridge-water{position:absolute;inset:50% 0 0;background:repeating-linear-gradient(0deg,#429fcb 0 10px,#58b7dc 10px 20px)}.bridge-bank{position:absolute;bottom:0;width:13%;height:50%;background:repeating-linear-gradient(90deg,#956641 0 15px,#a67a4d 15px 30px);border-top:14px solid #79b74e}.bridge-bank.left{left:0}.bridge-bank.right{right:0}.bridge-blocks{position:absolute;left:13%;right:13%;top:50%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:20px}.bridge-block{border:1px dashed #438db2;background:#ffffff25}.bridge-block.built{border:1px solid #704b2a;background:repeating-linear-gradient(0deg,#b5834c 0 5px,#d1a26d 5px 10px);box-shadow:0 3px #805337;animation:rise .25s}.bridge-hero{position:absolute;width:24px;height:40px;top:calc(50% - 40px);left:6%;transform:translateX(-50%);transition:left .4s ease;z-index:2;image-rendering:pixelated}.bridge-chest{position:absolute;right:3%;top:calc(50% - 27px);width:32px;height:27px;background:#a66b32;border:3px solid #684020;border-top:8px solid #e8ad48;box-shadow:0 2px #684020;text-align:center;line-height:15px}.bridge-chest.open{background:#ffda69;animation:rise .5s}.bridge-creeper,.bridge-blast{position:absolute;top:calc(50% - 32px);transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;z-index:3}.bridge-creeper{font-size:24px}.bridge-blast{font-size:30px;top:calc(50% - 48px)}.bridge-creeper.show,.bridge-blast.show{opacity:1;transform:translateX(-50%) scale(1);transition:transform .18s ease,opacity .18s ease}.bridge-answer{width:auto;min-width:110px;min-height:60px;font-size:clamp(19px,5vw,29px);justify-content:center;text-align:center;cursor:pointer}.bridge-answers{flex-wrap:wrap;gap:10px}.bridge-info{font-size:15px;color:#516447}.bridge-question{margin:12px auto;font-size:clamp(22px,5vw,34px);line-height:1.45}.bridge-panel{text-align:center}.bridge-panel .quiz-explanation{font-size:14px}.bridge-panel .answer-row{margin:12px 0}@media(max-width:700px){.bridge-scene{height:135px;margin-bottom:8px}.bridge-panel{padding:10px}.bridge-answer{min-height:54px;min-width:0;flex:1}.bridge-question{font-size:24px;margin:10px auto}.bridge-panel h2{margin-bottom:5px}}
 
 /* Sound control lives in the header, separate from the level menu. */
 header>div{flex:1;min-width:0}header>.sound-toggle{flex:0 0 auto;flex-direction:row;gap:6px;align-self:flex-start;margin-left:auto;min-height:44px;padding:8px 12px;font-size:14px;white-space:nowrap}
@@ -205,7 +227,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
  <p>V prvních třech hrách se od časového limitu odečítá skutečný čas i trestné sekundy. I po vypršení limitu lze cvičení dokončit, ale pro splnění musí zbýt nezáporný čas. Klíč ukáže řešení nebo vysvětlení podle typu hry.</p>
   <p>Při přepnutí na jinou kartu nebo do jiného okna se hra i čas pozastaví. Po návratu hra pokračuje.</p>
  <p>V prvních třech hrách je bezchybný výkon bez klíče v časovém limitu za 100 bodů. Za chybu se odečítá 5 bodů, za otevření klíče 10 bodů. Za každých započatých 5 sekund překročení limitu (včetně trestných sekund) se odečítá další bod, nejvýše 20 bodů. Nejkratší skutečný čas úspěšného pokusu se ukládá samostatně.</p>
- <p>Každá výprava přispívá nejvýše 100 body do celkového skóre 500 bodů. Počítá se nejlepší výsledek z každé hry, nikoli součet všech pokusů. Zelená fajfka označuje splněnou výpravu; bodový rekord a splnění se sledují nezávisle. Přehled ukazuje, které výpravy a kolik bodů ještě zbývá.</p>
+ <p>Každá výprava přispívá nejvýše 100 body do celkového skóre 500 bodů. Na dlaždicích uvidíte nejlepší skóre každé hry, časové rekordy prvních tří her a zelenou fajfku po splnění.</p>
  <h3>Výběr slov a vět</h3>
  <p>Doplňovačka a most vybírají věty z rozsáhlejšího zásobníku. Nové otázky a slova, ve kterých dítě chybovalo nebo použilo nápovědu, mají větší šanci se objevit v dalších kolech. Opakovaně správně zodpovězená slova mají nižší pravděpodobnost výběru.</p>
  <h3>Ukládání a soukromí</h3>
@@ -243,6 +265,10 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
   <h2 id="startTitle"></h2>
   <p id="instructions"></p>
   <p id="startRules"></p>
+  <details id="shooterStartDetails" hidden>
+    <summary>Body, životy a čas</summary>
+    <p id="shooterStartRules"></p>
+  </details>
   <button id="start" class="action">▶ Spustit hru</button>
   <div id="updateNotice" class="update-notice" hidden>
     <p role="status">Je dostupná nová verze hry.</p>
@@ -268,14 +294,20 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <h2 id="resultTitle"></h2>
     <p id="resultStats" class="result-summary"></p>
     <p id="resultText"></p>
+    <div class="quiz-result" id="quizResult" hidden>
+      <strong id="quizResultLabel"></strong>
+      <small id="quizResultLegend" hidden>Žlutě jsou věty s chybou nebo nápovědou.</small>
+    </div>
     <section class="scorebook" id="finalScore" aria-label="Celkové skóre"></section>
+    <div>
+      <p id="roundNote" hidden></p>
+      <button class="action secondary" id="nextRound" type="button" hidden>➜ Rychlejší kolo střílečky</button>
+    </div>
     <div>
       <button class="action" id="nextLevel" type="button" hidden>Další hra</button>
       <button class="action secondary" id="next" type="button">☰ Přehled všech 5 her</button>
       <button class="action secondary" id="retry" type="button">↻ Hrát znovu</button>
     </div>
-    <p id="roundNote" hidden></p>
-    <button class="action secondary" id="nextRound" type="button" hidden>⚡ Rychlejší kolo střílečky</button>
   </section>
 
   <div class="board" id="board1"><div id="mobileSelected" aria-live="polite">Vyber slovo vlevo.</div>
@@ -322,6 +354,9 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <p class="quiz-explanation" id="bridgeExplanation">Přečti větu a vyber správné slovo.</p>
   </section>
 </div>
+<footer class="progress-footer">
+  <button class="action secondary" id="openProgressReset" type="button" aria-haspopup="dialog">Smazat celkové skóre a postup</button>
+</footer>
 </main>
 <p id="pauseNotice" class="pause-notice" role="status" hidden>⏸ Hra je pozastavená</p>
 <div class="land" aria-hidden="true"></div>
@@ -601,6 +636,19 @@ function updateLevels(){
     const title=document.createElement('span');title.textContent=levelIcons[i]+' '+(i+1)+'. '+name;
     const status=document.createElement('span');status.className='level-status';status.textContent=statusText(i);
     el.append(title,status);el.classList.toggle('completed',passed[i]);el.classList.toggle('active',level===i+1);el.setAttribute('aria-current',level===i+1?'step':'false');
+    const time=bestTimes[i];
+    if(records[i]!==null||time!=null){
+      const stats=document.createElement('span');stats.className='level-records';
+      if(records[i]!==null){
+        const score=document.createElement('strong');score.textContent=records[i]+' / 100';
+        stats.append(score);
+      }
+      if(time!=null){
+        const record=document.createElement('span');record.textContent='⏱ '+timefmt(time);record.title='Nejlepší čas';
+        stats.append(record);
+      }
+      el.append(stats);
+    }
   });
 }
 function closeHint(){ $('hint').hidden=true; $('hintBtn').setAttribute('aria-expanded','false'); $('hintBtn').textContent=level===5?'🔑 Klíč':level===4?'🔑 Klíč (−5 bodů)':'🔑 Klíč (−'+hintCost[level]+' s)'; }
@@ -679,21 +727,10 @@ function timedScore(n,seconds,err,help,penaltySeconds){
 }
 function showRecords(last=lastResult){
  const total=records.reduce((a,b)=>a+(b??0),0), completed=passed.filter(Boolean).length;
- const missing=levelNames.filter((_,i)=>!passed[i]);
- const content=(last===null?'':`<p class="newscore">Tento pokus: ${last} / 100 bodů</p>`)+`<h2>${completed===5?'🏆 Všechny výpravy splněny!':'⭐ Celkové skóre'}</h2><div class="score-total">${total} / 500</div><div class="overall-track" role="progressbar" aria-label="Celkové skóre" aria-valuemin="0" aria-valuemax="500" aria-valuenow="${total}"><div style="width:${total/5}%"></div></div><p class="completion-count">${completed} / 5 úrovní splněny</p><div class="score-grid">${records.map((v,i)=>`<button type="button" class="score-cell ${passed[i]?'completed':''}" data-go-level="${i+1}"><span>${levelIcons[i]} ${levelNames[i]}</span><strong>${v===null?'—':v+'/100'}</strong><span class="level-status">${statusText(i)}</span>${i<3&&bestTimes[i]!==null?`<span class="level-status">⏱ Rekord: ${timefmt(bestTimes[i])}</span>`:''}</button>`).join('')}</div><p class="missing-levels">${missing.length?'Ještě splň: '+missing.join(', ')+'.':'Všechny úkoly máš splněné. Skvělé!'}</p><small>${total===500?'Dosáhl/a jsi maximálního skóre!':'Do 500 bodů chybí '+(500-total)+' bodů.'} Počítá se nejlepší výsledek z každé úrovně. Kteroukoli výpravu můžeš zopakovat.</small>`;
+ const completion=completed===levelNames.length?'🏆 Všech 5 her splněno':'Splněno '+completed+' z '+levelNames.length+' her';
+ const content=`<div class="score-overview"><h2>⭐ Celkové skóre</h2><strong class="score-total">${total} / 500</strong><span class="completion-count">${completion}</span></div>`;
  for(const id of ['menuScore','finalScore']){
-  $(id).innerHTML=content;
-  $(id).querySelectorAll('[data-go-level]').forEach(b=>b.addEventListener('click',()=>prepare(Number(b.dataset.goLevel))));
-  const reset=document.createElement('button');
-  reset.type='button';
-  reset.className='action secondary';
-  reset.textContent='Smazat celkové skóre a postup';
-  reset.setAttribute('aria-haspopup','dialog');
-  reset.addEventListener('click',()=>{
-    $('resetProgressError').hidden=true;
-    $('resetProgress').showModal();
-  });
-  $(id).append(reset);
+  $(id).innerHTML=(id==='finalScore'&&last!==null?`<p class="newscore">Tento pokus: ${last} / 100 bodů</p>`:'')+content;
  }
 }
 function recordResult(win){
@@ -724,6 +761,10 @@ function loadProgressGeneration(generation){
   prepare(1);
 }
 
+$('openProgressReset').addEventListener('click',()=>{
+  $('resetProgressError').hidden=true;
+  $('resetProgress').showModal();
+});
 $('cancelProgressReset').addEventListener('click',()=>$('resetProgress').close());
 $('resetProgressForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -832,22 +873,30 @@ function prepare(n,round=1,carry=3){
   $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove()); shooterWords=[]; shooterTargetIndex=0; lives=initialLives;points=0;wave=0;missed=0;
   closeHint(); updateLevels(); updateTime(); progress();
   $('startbox').hidden=false; $('play').hidden=true; $('result').hidden=true; $('menuScore').hidden=false; showRecords();
+  $('quizResult').hidden=true;
   checkForUpdate();
   const desc=[
     '',
     'Seřaď všech 14 slov podle školní karty. Přetáhni slovo myší nebo prstem na správné místo. Můžeš také klepnout na slovo a potom na číslo.',
     'Mezi 28 slovy najdi a označ všech 14 vyjmenovaných slov z naší karty. Pozor na chytáky!',
     'Doplň do 12 krátkých vět správné i nebo y (někdy dlouhé í nebo ý). Vždy vybíráš jen ze dvou písmenek. Nová slova a ta, která se ti pletou, dostávají přednost.',
-    'Slova padají shora dolů. Klikni na vyjmenovaná slova po B. Ostatní nechej propadnout!',
+    'Sestřel vyjmenovaná slova po\u00a0B. Chytáky nech propadnout!',
     'Přečti větu a vyber správné slovní dvojče. Za každé správné slovo postavíš jeden blok mostu. Slova, která se ti pletou, se objeví častěji.'
   ];
-  $('startTitle').textContent='Hra '+n+' z '+levelNames.length+' – '+levelNames[n-1]+(n===4?' – '+shooterRound+'. kolo':'');
+  $('startTitle').textContent='Hra '+n+' z '+levelNames.length+' – '+levelNames[n-1]+(n===4?' – '+shooterRound+'.\u00a0kolo':'');
   const hasNextLevel=n<levelNames.length;
   $('nextLevel').hidden=!hasNextLevel;
   if(hasNextLevel)$('nextLevel').textContent='➜ Další hra – '+levelNames[n];
   $('next').classList.toggle('secondary',hasNextLevel);
   $('instructions').textContent=desc[n];
-  if(n===5){$('startRules').textContent='10 vět, žádný časový limit. Správná odpověď napoprvé bez klíče = 10 bodů. Chyba zničí poslední blok a vrátí tě o krok zpět. Na začátku zůstáváš na nule.';return;} if(n===4){$('startRules').textContent='Rychlost '+speedLabel(shooterRound)+' · Až 60 sekund · '+initialLives+' '+(initialLives===1?'život':initialLives<5?'životy':'životů')+' na startu (max. 10). Správný zásah +10 bodů, chyták −5 bodů a jeden život. Propadlé vyjmenované slovo −1 život. Srdíčko přidá život. Pro pohár potřebuješ alespoň 10 zásahů, 90 bodů a jeden život.';return;}
+  $('shooterStartDetails').hidden=n!==4;
+  $('shooterStartDetails').open=false;
+  if(n===5){$('startRules').textContent='10 vět, žádný časový limit. Správná odpověď napoprvé bez klíče = 10 bodů. Chyba zničí poslední blok a vrátí tě o krok zpět. Na začátku zůstáváš na nule.';return;}
+  if(n===4){
+    $('startRules').textContent='Pro pohár potřebuješ alespoň 10 zásahů, 90 bodů a jeden zbývající život.';
+    $('shooterStartRules').textContent='Rychlost '+speedLabel(shooterRound)+' · Až 60 sekund · '+initialLives+' '+(initialLives===1?'život':initialLives<5?'životy':'životů')+' na startu (max. 10). Správný zásah +10 bodů, chyták −5 bodů a jeden život. Propadlé vyjmenované slovo −1 život. Srdíčko přidá život. Klíč stojí 5 bodů.';
+    return;
+  }
   $('startRules').textContent='Máš '+seconds(limits[n])+'. Chyba stojí '+seconds(errorCost[n])+', klíč '+seconds(hintCost[n])+'. Pohár získáš, když dokončíš úkol a čas neklesne pod nulu.';
 }
 
@@ -860,6 +909,7 @@ function start(){
   if(level===1 && order.every((x,i)=>x===i)) order.reverse();
   if(level===3){
     const used=new Set();quiz=shuffle([...adaptivePick(exercises.filter(q=>'yý'.includes(q.letter)),6,used),...adaptivePick(exercises.filter(q=>'ií'.includes(q.letter)),6,used)]);
+    $('quizCounter').after($('quizHistory'));
   }
   if(level===5)bridgeQuestions=shuffle(adaptivePick(twins,10,new Set()));
   phase='running'; document.body.classList.add('game-running','level-'+level);window.scrollTo(0,0); startTime=performance.now();
@@ -963,16 +1013,22 @@ function renderChoices(){
   c.scrollTop=previousScroll;
 }
 
-function renderQuiz(){
-  const box=$('answers'), hist=$('quizHistory'); box.replaceChildren(); hist.replaceChildren();
+function renderQuizHistory(){
+  const hist=$('quizHistory');
+  hist.replaceChildren();
   for(let i=0;i<quiz.length;i++){
     const dot=document.createElement('span');
     dot.className='quiz-dot'+(i<quizIndex?(quizResults[i]?' done':' assisted'):i===quizIndex?' current':'');
     hist.append(dot);
   }
-  $('quizCounter').textContent = quizIndex>=quiz.length ? 'Hotovo!' : 'Věta '+(quizIndex+1)+' z '+quiz.length;
+}
+
+function renderQuiz(){
+  const box=$('answers');
+  box.replaceChildren();
+  renderQuizHistory();
+  $('quizCounter').textContent='Věta '+(quizIndex+1)+' z '+quiz.length;
   const sentence=$('quizSentence'); sentence.replaceChildren();
-  if(quizIndex>=quiz.length){ sentence.textContent='Všechna písmenka jsou doplněná!'; $('quizExplanation').textContent=''; return; }
   const q=quiz[quizIndex], [before,after] = q.sentence.split('_');noteShown(q);
   sentence.append(document.createTextNode(before));
   const blank=document.createElement('span'); blank.className='blank'; blank.textContent='_';
@@ -987,8 +1043,8 @@ function renderQuiz(){
       const clean = !quizMissed.has(quizIndex) && !quizHelped.has(quizIndex);
       noteSolved(q,clean);quizResults.push(clean); quizIndex++; closeHint();
       tell('✅ Správně! '+q.sentence.replace('_',letter),'success');
-      render();
       if(quizIndex===quiz.length) finish();
+      else render();
     });
     box.append(b);
   }
@@ -1081,7 +1137,7 @@ function finishShooter(){
  $('resultStats').textContent='Body: '+points+' · Zásahy: '+shooterTargetIndex+'/14 · Chybné zásahy: '+errors+' · Propadlá slova: '+missed+' · Životy: '+lives+'/'+MAX_LIVES+' · Získaná srdíčka: '+heartsCaught+' · '+shooterRound+'. kolo · Čas: '+timefmt(Math.floor(finalTime));
  const missing=[];if(shooterTargetIndex<10)missing.push('ještě '+(10-shooterTargetIndex)+' správných zásahů');if(points<90)missing.push('ještě '+(90-points)+' bodů');if(lives===0)missing.push('alespoň jeden zbývající život');
  $('resultText').textContent=win?(perfect?'Všech 14 slov bez jediné chyby a bez klíče!':'Získáváš zlatý pohár!'):(lives===0?'Došly ti životy. ':'Kolo skončilo. ')+'K poháru ti chybí: '+missing.join(', ')+'. Zkus to znovu!';
- $('nextRound').hidden=!win;$('nextRound').textContent='⚡ Rychlejší kolo střílečky – '+speedLabel(shooterRound+1);$('roundNote').hidden=!win;$('roundNote').textContent='Do dalšího kola si vezmeš '+lives+' životů. Slova budou rychlejší.';
+ $('nextRound').hidden=!win;$('nextRound').textContent='➜ Rychlejší kolo střílečky – '+speedLabel(shooterRound+1);$('roundNote').hidden=!win;$('roundNote').textContent='Do dalšího kola si vezmeš '+lives+' životů. Slova budou rychlejší.';
  tell(win?'🏆 Výprava dokončena!':lives===0?'❌ Výprava nesplněna: došly životy.':'❌ Výprava nesplněna: nestačil počet zásahů nebo bodů.',win?'success':'error');sound(win?'win':'end');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
@@ -1123,12 +1179,21 @@ function finish(){
   finalTime=elapsed(); phase='finished';document.body.classList.remove('game-running');stopGameLoops();
   const remaining = limits[level]-finalTime-penalty; const win = remaining>=0;
   closeHint(); $('hintBtn').disabled=true; updateTime();
-  updateLevels(); if(level!==1) render();
+  if(level===3){
+    const clean=quizResults.filter(Boolean).length;
+    renderQuizHistory();
+    $('quizResultLabel').textContent=clean+' z '+quiz.length+' vět bez chyby a nápovědy';
+    $('quizResultLabel').after($('quizHistory'));
+    $('quizResultLegend').hidden=clean===quiz.length;
+    $('quizResult').hidden=false;
+    $('board3').hidden=true;
+    progress();
+  }else if(level===2)render();
   $('menuScore').hidden=true; recordResult(win); $('result').hidden=false; $('result').className='result '+(win?'win':'fail');
   $('reward').innerHTML = win ? (level===3?'<span class="gem" aria-label="Diamant">💎</span>'+trophy:level===4?'🏹'+trophy:trophy) : '<span style="font-size:52px" aria-hidden="true">⛏</span>';
   $('resultTitle').textContent = win ? ['','Zlatý pohár! První výprava splněna!','Zlatý pohár! Lovec slov!','Diamantový písař!','Mistr střelec!'][level] : 'Všechno správně!';
-  $('resultStats').textContent = 'Čas: '+timefmt(Math.floor(finalTime))+' · Trest: '+penalty+' s · Chyby: '+errors+' · Klíč: '+hints+'×'+(level===3?' · Bez chyby a nápovědy: '+quizResults.filter(Boolean).length+' / '+quiz.length:'');
-  $('resultText').textContent = (win ? 'Zbývající čas: '+timefmt(Math.floor(remaining))+'. Skvělá práce!' : 'Čas je v mínusu. Všechno jsi ale dokončil/a! Zkus to znovu a získej pohár.')+(bestTimes[level-1]!==null?' · ⏱ Časový rekord: '+timefmt(bestTimes[level-1]):'');
+  $('resultStats').textContent = 'Čas: '+timefmt(Math.floor(finalTime))+' · Trest: '+penalty+' s · Chyby: '+errors+' · Klíč: '+hints+'×';
+  $('resultText').textContent = win ? 'Zbývající čas: '+timefmt(Math.floor(remaining))+'. Skvělá práce!' : 'Čas je v mínusu. Všechno jsi ale dokončil/a! Zkus to znovu a získej pohár.';
   $('next').hidden=false;
   tell(win?'🏆 Výprava dokončena v limitu!':'Všechno máš správně. Příště zkus rychleji a s méně chybami.', win?'success':'');
   sound(win?'win':'end');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -1160,11 +1225,10 @@ $('next').addEventListener('click',()=>{
   prepare(level);
   $('level'+level).focus({preventScroll:true});
 });
-$('level1').addEventListener('click', ()=>{ if(level!==1) prepare(1); });
-$('level2').addEventListener('click', ()=>{ if(level!==2) prepare(2); });
-$('level3').addEventListener('click', ()=>{ if(level!==3) prepare(3); });
-$('level4').addEventListener('click', ()=>{ if(level!==4) prepare(4); });
-$('level5').addEventListener('click',()=>{if(level!==5)prepare(5)});
+levelNames.forEach((_,i)=>{
+  const n=i+1;
+  $('level'+n).addEventListener('click',()=>{if(level!==n||phase==='finished')prepare(n)});
+});
 $('helpToggle').addEventListener('click',()=>{$('parentGuide').showModal();});
 $('guideClose').addEventListener('click',()=>$('parentGuide').close());
 $('guideDone').addEventListener('click',()=>$('parentGuide').close());
