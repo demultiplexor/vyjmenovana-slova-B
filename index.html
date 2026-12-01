@@ -269,9 +269,13 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <p id="resultStats" class="result-summary"></p>
     <p id="resultText"></p>
     <section class="scorebook" id="finalScore" aria-label="Celkové skóre"></section>
-    <p id="roundNote" hidden></p><button class="action" id="nextRound" hidden>⚡ Další rychlejší kolo</button>
-    <button class="action" id="next">☰ Vybrat úroveň</button>
-    <button class="action secondary" id="retry">↻ Hrát znovu</button>
+    <div>
+      <button class="action" id="nextLevel" type="button" hidden>Další hra</button>
+      <button class="action secondary" id="next" type="button">☰ Přehled všech 5 her</button>
+      <button class="action secondary" id="retry" type="button">↻ Hrát znovu</button>
+    </div>
+    <p id="roundNote" hidden></p>
+    <button class="action secondary" id="nextRound" type="button" hidden>⚡ Rychlejší kolo střílečky</button>
   </section>
 
   <div class="board" id="board1"><div id="mobileSelected" aria-live="polite">Vyber slovo vlevo.</div>
@@ -829,7 +833,6 @@ function prepare(n,round=1,carry=3){
   closeHint(); updateLevels(); updateTime(); progress();
   $('startbox').hidden=false; $('play').hidden=true; $('result').hidden=true; $('menuScore').hidden=false; showRecords();
   checkForUpdate();
-  const titles=['','Úroveň 1: Postav řadu','Úroveň 2: Lovec slov','Úroveň 3: Diamantový písař','Úroveň 4: Hlídej správná slova','Úroveň 5: Postav most'];
   const desc=[
     '',
     'Seřaď všech 14 slov podle školní karty. Přetáhni slovo myší nebo prstem na správné místo. Můžeš také klepnout na slovo a potom na číslo.',
@@ -838,9 +841,13 @@ function prepare(n,round=1,carry=3){
     'Slova padají shora dolů. Klikni na vyjmenovaná slova po B. Ostatní nechej propadnout!',
     'Přečti větu a vyber správné slovní dvojče. Za každé správné slovo postavíš jeden blok mostu. Slova, která se ti pletou, se objeví častěji.'
   ];
-  $('startTitle').textContent=titles[n];
+  $('startTitle').textContent='Hra '+n+' z '+levelNames.length+' – '+levelNames[n-1]+(n===4?' – '+shooterRound+'. kolo':'');
+  const hasNextLevel=n<levelNames.length;
+  $('nextLevel').hidden=!hasNextLevel;
+  if(hasNextLevel)$('nextLevel').textContent='➜ Další hra – '+levelNames[n];
+  $('next').classList.toggle('secondary',hasNextLevel);
   $('instructions').textContent=desc[n];
-  if(n===5){$('startRules').textContent='10 vět, žádný časový limit. Správná odpověď napoprvé bez klíče = 10 bodů. Chyba zničí poslední blok a vrátí tě o krok zpět. Na začátku zůstáváš na nule.';return;} if(n===4){$('startTitle').textContent='Úroveň 4: Sestřel slova – '+shooterRound+'. kolo';$('startRules').textContent='Rychlost '+speedLabel(shooterRound)+' · Až 60 sekund · '+initialLives+' '+(initialLives===1?'život':initialLives<5?'životy':'životů')+' na startu (max. 10). Správný zásah +10 bodů, chyták −5 bodů a jeden život. Propadlé vyjmenované slovo −1 život. Srdíčko přidá život. Pro pohár potřebuješ alespoň 10 zásahů, 90 bodů a jeden život.';return;}
+  if(n===5){$('startRules').textContent='10 vět, žádný časový limit. Správná odpověď napoprvé bez klíče = 10 bodů. Chyba zničí poslední blok a vrátí tě o krok zpět. Na začátku zůstáváš na nule.';return;} if(n===4){$('startRules').textContent='Rychlost '+speedLabel(shooterRound)+' · Až 60 sekund · '+initialLives+' '+(initialLives===1?'život':initialLives<5?'životy':'životů')+' na startu (max. 10). Správný zásah +10 bodů, chyták −5 bodů a jeden život. Propadlé vyjmenované slovo −1 život. Srdíčko přidá život. Pro pohár potřebuješ alespoň 10 zásahů, 90 bodů a jeden život.';return;}
   $('startRules').textContent='Máš '+seconds(limits[n])+'. Chyba stojí '+seconds(errorCost[n])+', klíč '+seconds(hintCost[n])+'. Pohár získáš, když dokončíš úkol a čas neklesne pod nulu.';
 }
 
@@ -1074,7 +1081,7 @@ function finishShooter(){
  $('resultStats').textContent='Body: '+points+' · Zásahy: '+shooterTargetIndex+'/14 · Chybné zásahy: '+errors+' · Propadlá slova: '+missed+' · Životy: '+lives+'/'+MAX_LIVES+' · Získaná srdíčka: '+heartsCaught+' · '+shooterRound+'. kolo · Čas: '+timefmt(Math.floor(finalTime));
  const missing=[];if(shooterTargetIndex<10)missing.push('ještě '+(10-shooterTargetIndex)+' správných zásahů');if(points<90)missing.push('ještě '+(90-points)+' bodů');if(lives===0)missing.push('alespoň jeden zbývající život');
  $('resultText').textContent=win?(perfect?'Všech 14 slov bez jediné chyby a bez klíče!':'Získáváš zlatý pohár!'):(lives===0?'Došly ti životy. ':'Kolo skončilo. ')+'K poháru ti chybí: '+missing.join(', ')+'. Zkus to znovu!';
- $('nextRound').hidden=!win;$('nextRound').textContent='⚡ Další kolo – '+speedLabel(shooterRound+1);$('roundNote').hidden=!win;$('roundNote').textContent='Do dalšího kola si vezmeš '+lives+' životů. Slova budou rychlejší.';
+ $('nextRound').hidden=!win;$('nextRound').textContent='⚡ Rychlejší kolo střílečky – '+speedLabel(shooterRound+1);$('roundNote').hidden=!win;$('roundNote').textContent='Do dalšího kola si vezmeš '+lives+' životů. Slova budou rychlejší.';
  tell(win?'🏆 Výprava dokončena!':lives===0?'❌ Výprava nesplněna: došly životy.':'❌ Výprava nesplněna: nestačil počet zásahů nebo bodů.',win?'success':'error');sound(win?'win':'end');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
@@ -1143,7 +1150,16 @@ $('start').addEventListener('click', start);
 $('reset').addEventListener('click', ()=>prepare(level));
 $('retry').addEventListener('click', ()=>level===4?prepare(4,shooterRound,3):prepare(level));
 $('nextRound').addEventListener('click',()=>{if(level!==4||phase!=='finished'||$('nextRound').hidden)return;const next=shooterRound+1,carry=lives;prepare(4,next,carry);start();});
-$('next').addEventListener('click', ()=>prepare(level));
+$('nextLevel').addEventListener('click',()=>{
+  if(phase!=='finished'||level>=levelNames.length)return;
+  prepare(level+1);
+  $('startbox').scrollIntoView({block:'start'});
+  $('start').focus({preventScroll:true});
+});
+$('next').addEventListener('click',()=>{
+  prepare(level);
+  $('level'+level).focus({preventScroll:true});
+});
 $('level1').addEventListener('click', ()=>{ if(level!==1) prepare(1); });
 $('level2').addEventListener('click', ()=>{ if(level!==2) prepare(2); });
 $('level3').addEventListener('click', ()=>{ if(level!==3) prepare(3); });
