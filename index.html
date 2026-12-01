@@ -56,7 +56,7 @@ h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 
 .choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.choice-grid .word{justify-content:center;text-align:center;min-height:54px}.word.found{background:#d7f0bc;border-color:#71a64b;box-shadow:none;cursor:default}.word.wrong{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}
 .quiz{text-align:center;padding:22px 12px}.quiz-counter{font-size:14px;color:#516447}.quiz-sentence{font-size:clamp(23px,5vw,36px);line-height:1.55;margin:20px auto;max-width:680px}.blank{display:inline-block;min-width:1.1em;background:#fff2ba;border-bottom:4px solid #b88d55;color:#875b15}.answer-row{display:flex;justify-content:center;gap:16px;margin:18px 0}.answer{width:95px;min-height:70px;font-size:36px;text-align:center;justify-content:center;cursor:pointer}.answer.wrong{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.quiz-explanation{font-weight:500;color:#516447;min-height:25px}.quiz-history{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:15px 0}.quiz-dot{width:20px;height:20px;border:2px solid #9aa88a;background:#f0f3e7;border-radius:2px}.quiz-dot.done{background:#79b74e;border-color:#487e32}.quiz-dot.current{background:#ffda69;border-color:#886d35}.quiz-dot.assisted{background:#e8bc36;border-color:#886d35}
 .trophy{width:128px;height:128px;max-width:100%;margin:auto;animation:rise .5s ease-out}.result.win{border-color:#b88a24;border-top-color:#e8bc36;background:#fff8d8}.result.fail{border-color:#ab8261;border-top-color:#ab8261}.gem{font-size:70px;animation:rise .5s ease-out;display:block}.result-summary{font-variant-numeric:tabular-nums}
-.shooter-panel{padding:12px}.shooter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tiny{font-size:12px;color:#516447}.shooter-target{font-size:18px;font-weight:800}.shooter-arena{position:relative;height:420px;overflow:hidden;border:3px solid #7f9e57;border-radius:6px;background:linear-gradient(var(--arena-sky,#c8efff) 0 70%,var(--arena-horizon,#def4c9) 70% 100%)}.shooter-cloud{position:absolute;background:rgba(255,255,255,.8);border-radius:999px}.shooter-cloud.c1{width:80px;height:24px;left:6%;top:9%}.shooter-cloud.c2{width:110px;height:28px;left:62%;top:14%}.shooter-ground{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(#79b74e 0 24px,#805337 24px 100%)}.falling-word{position:absolute;min-width:92px;max-width:180px;padding:8px 10px;min-height:38px;border-radius:4px;border:2px solid #4f6f92;background:#fff;box-shadow:0 2px #7f9e57;font:700 15px system-ui,sans-serif;color:#26392e;cursor:crosshair;line-height:1.1}.falling-word.target{border-color:#3c6d2f;background:#f8ffe9}.falling-word.fake{border-color:#8f6d41;background:#fff7ea}.falling-word.hit{background:#d7f0bc;border-color:#71a64b;box-shadow:none}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.shooter-help{font-size:14px;font-weight:500;color:#516447;margin-top:10px}.shooter-sparks{position:absolute;pointer-events:none;font-size:26px;animation:rise .35s ease-out}
+.shooter-panel{padding:12px}.shooter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tiny{font-size:12px;color:#516447}.shooter-target{font-size:18px;font-weight:800}.shooter-arena{position:relative;height:420px;overflow:hidden;border:3px solid #7f9e57;border-radius:6px;background:linear-gradient(var(--arena-sky,#c8efff) 0 70%,var(--arena-horizon,#def4c9) 70% 100%)}.shooter-ground{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(#79b74e 0 24px,#805337 24px 100%)}.falling-word{position:absolute;min-width:92px;max-width:180px;padding:8px 10px;min-height:38px;border-radius:4px;border:2px solid #4f6f92;background:#fff;box-shadow:0 2px #7f9e57;font:700 15px system-ui,sans-serif;color:#26392e;cursor:crosshair;line-height:1.1}.falling-word.target{border-color:#3c6d2f;background:#f8ffe9}.falling-word.fake{border-color:#8f6d41;background:#fff7ea}.falling-word.hit{background:#d7f0bc;border-color:#71a64b;box-shadow:none}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.shooter-help{font-size:14px;font-weight:500;color:#516447;margin-top:10px}.shooter-sparks{position:absolute;pointer-events:none;font-size:26px;animation:rise .35s ease-out}
 .land{height:24px;margin-top:24px;background:repeating-linear-gradient(90deg,#79b74e 0 28px,#6ba944 28px 56px);border-bottom:12px solid #805337}
 [hidden]{display:none!important}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -113,6 +113,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header>div{flex:1;min-width:0}header>.sound-toggle{flex:0 0 auto;flex-direction:row;gap:6px;align-self:flex-start;margin-left:auto;min-height:44px;padding:8px 12px;font-size:14px;white-space:nowrap}
 @media(max-width:700px), (pointer:coarse) and (max-height:600px){header>.sound-toggle{width:44px;min-width:44px;height:44px;padding:0;gap:0;flex-direction:row;font-size:22px}header>.sound-toggle .sound-label{display:none}}
 
+.shooter-landscape{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .shooter-arena[data-palette="meadow"]{--arena-sky:#c8efff;--arena-horizon:#def4c9;--arena-grass:#79b74e;--arena-grass-shade:#6ba944;--arena-soil:#805337;--arena-soil-shade:#966846}
 .shooter-arena[data-palette="birch"]{--arena-sky:#d0e5f7;--arena-horizon:#e7efcf;--arena-grass:#80a95a;--arena-grass-shade:#72994d;--arena-soil:#875e42;--arena-soil-shade:#9b6f4f}
 .shooter-arena[data-palette="taiga"]{--arena-sky:#cce6e6;--arena-horizon:#dcead4;--arena-grass:#6f9c5d;--arena-grass-shade:#618e52;--arena-soil:#76593f;--arena-soil-shade:#8a684b}
@@ -352,8 +353,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
       <div><div class="tiny">Zásahy</div><div class="shooter-target"><span id="shooterDone">0</span> / 14</div></div><div><div class="tiny">Rychlost</div><div class="shooter-round" id="shooterRound">1. kolo · 1×</div></div>
     </div>
     <div class="shooter-arena" id="shooterArena" aria-label="Hrací pole se padajícími slovy">
-      <div class="shooter-cloud c1" aria-hidden="true"></div>
-      <div class="shooter-cloud c2" aria-hidden="true"></div>
+      <canvas class="shooter-landscape" id="shooterLandscape" aria-hidden="true"></canvas>
       <div class="shooter-ground" aria-hidden="true"></div>
       <div class="shooter-bow" id="shooterBow" aria-hidden="true">
         <div class="bow-aim"><div class="bow-wood"></div><div class="bow-string"></div><div class="bow-nocked"></div></div>
@@ -1100,6 +1100,7 @@ function removeShooterWord(w){w.el.remove();shooterWords=shooterWords.filter(q=>
 
 let fallingDeck=[], shooterGeometry=null, nextShooterSpawn=.3, pendingShooterWord=null;
 let shooterGroups=[], shooterBurstSize=2, shooterBurstLeft=2, shooterBurstStart=0;
+let shooterLandscapeSeed=Math.floor(Math.random()*2**32);
 function showShooterStats(){
  $('shooterDone').textContent=shooterTargetIndex;$('shooterPoints').textContent=points;$('hearts').textContent='♥ '+lives+'/'+MAX_LIVES;$('hearts').setAttribute('aria-label',lives+' z '+MAX_LIVES+' životů');$('shooterRound').textContent=shooterRound+'. kolo · '+speedLabel(shooterRound);progress();updateTime();
 }
@@ -1187,6 +1188,68 @@ function reflowShooterWords(e,lanes){
   }
 }
 
+function drawShooterLandscape(width,height,ground){
+  if(width<1||height<=ground)return;
+  const canvas=$('shooterLandscape'),ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const pixel=6;
+  const cols=canvas.width=Math.ceil(width/pixel);
+  const rows=canvas.height=Math.ceil(height/pixel);
+  const field=Math.round(rows*(height-ground)/height);
+  const palette=getComputedStyle(canvas);
+  const grass=palette.getPropertyValue('--arena-grass').trim()||'#79b74e';
+  const shade=palette.getPropertyValue('--arena-grass-shade').trim()||'#6ba944';
+  const soil=palette.getPropertyValue('--arena-soil').trim()||'#805337';
+  let seed=shooterLandscapeSeed;
+  const random=()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/2**32;
+  };
+
+  const clouds=cols>=100?3:2;
+  ctx.fillStyle='#fff';
+  ctx.globalAlpha=.55;
+  for(let i=0;i<clouds;i++){
+    const x=Math.round((i+.16+.28*random())*cols/clouds);
+    const y=Math.round(field*(.10+.22*random()));
+    const w=Math.max(5,Math.round(cols*(.085+.045*random())));
+    ctx.fillRect(x+1,y+1,w-2,2);
+    ctx.fillRect(x,y+3,w,2);
+    ctx.fillRect(x+Math.floor(w/3),y,w-Math.floor(w/3)-2,1);
+  }
+
+  function drawRidge(base,relief,color,opacity){
+    const anchors=Array.from({length:7},()=>Math.round(field*(base-relief*random())));
+    const ridge=[];
+    ctx.fillStyle=color;
+    ctx.globalAlpha=opacity;
+    for(let x=0;x<cols;x+=2){
+      const position=x*(anchors.length-1)/cols;
+      const left=Math.floor(position);
+      const y=Math.round(anchors[left]+(anchors[left+1]-anchors[left])*(position-left));
+      ctx.fillRect(x,y,2,rows-y);
+      ridge.push(y);
+    }
+    return ridge;
+  }
+  drawRidge(.79,.13,shade,.24);
+  const front=drawRidge(.91,.10,grass,.34);
+  const trees=cols>=100?5:3;
+  for(let i=0;i<trees;i++){
+    const x=Math.round((i+.23+.40*random())*cols/trees);
+    const y=front[Math.floor(x/2)];
+    const tall=field>38&&random()>.4;
+    ctx.fillStyle=soil;
+    ctx.globalAlpha=.30;
+    ctx.fillRect(x,y-2,1,2);
+    ctx.fillStyle=shade;
+    ctx.globalAlpha=.42;
+    ctx.fillRect(x-2,y-4,5,2);
+    ctx.fillRect(x-1,y-(tall?7:6),3,tall?3:2);
+    if(tall)ctx.fillRect(x,y-8,1,1);
+  }
+}
+
 function releaseShooterWord(e,lanes,height,ground){
   if(wave===fallingDeck.length||e<nextShooterSpawn)return;
   const item=fallingDeck[wave];
@@ -1218,6 +1281,7 @@ function stepShooter(){
   const ground=arena.querySelector('.shooter-ground').offsetHeight;
   const lanes=width>=580?3:2;
   const resized=!shooterGeometry||width!==shooterGeometry.width||height!==shooterGeometry.height||ground!==shooterGeometry.ground;
+  if(resized)drawShooterLandscape(width,height,ground);
   if(resized||shooterWords.some(w=>!w.width)){
     const laneWidth=width/lanes;
     for(const w of shooterWords){
@@ -1256,6 +1320,7 @@ function initShooter(){
  const arena=$('shooterArena');
  const palettes=['meadow','birch','taiga','hills'].filter(name=>name!==arena.dataset.palette);
  arena.dataset.palette=palettes[Math.floor(Math.random()*palettes.length)];
+ shooterLandscapeSeed=(shooterLandscapeSeed+0x9e3779b9)>>>0;
  nextShooterSpawn=.3;pendingShooterWord=null;
  shooterGroups=[];shooterBurstSize=shooterBurstLeft=2;
  shooterGeometry=null;
