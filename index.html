@@ -24,6 +24,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3p
 .notice{min-height:46px;padding:10px 12px;border:2px solid #a1b77d;background:#f8ffe9;border-radius:5px;margin:12px 0}.notice.error{border-color:#c94c41;background:#ffebe5;color:#8c2920}.notice.success{border-color:#569c38;background:#e4ffca;color:#245d20}
 .panel,.startbox,.result{background:var(--paper);border:3px solid #7f9e57;border-top:9px solid var(--grass);box-shadow:0 5px #b6c99c;padding:12px;border-radius:5px;min-width:0}
 .startbox,.result{text-align:center;padding:22px}.startbox h2,.result h2{font-size:26px}
+.update-notice{margin:16px auto 0;padding-top:12px;border-top:1px solid #cad7b5}
 h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .words,.slots{display:grid;gap:5px}.word,.slot{width:100%;min-height:37px;border-radius:3px;text-align:left;padding:6px 10px;display:flex;align-items:center;gap:8px}
 .word{background:#f4d5a5;border:2px solid #b88d55;box-shadow:0 2px #b88d55;cursor:grab}.word.selected{background:#ffdf62;border-color:#a66b11;outline:2px solid #a66b11}.word:active{cursor:grabbing}
@@ -218,6 +219,10 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
   <p id="instructions"></p>
   <p id="startRules"></p>
   <button id="start" class="action">▶ Spustit hru</button>
+  <div id="updateNotice" class="update-notice" hidden>
+    <p role="status">Je dostupná nová verze hry.</p>
+    <button id="loadUpdate" class="action secondary" type="button">Načíst novou verzi</button>
+  </div>
 </section>
 <section class="scorebook" id="menuScore" aria-label="Celkové skóre"></section>
 
@@ -293,6 +298,10 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
 <div class="land" aria-hidden="true"></div>
 <script>
 'use strict';
+// Capture the original markup before the game changes it so edits need no manual version bump.
+const releaseMarkup=/^https?:$/.test(location.protocol)?readReleaseMarkup(document):null;
+function readReleaseMarkup(doc){return doc.head.innerHTML.trim()+doc.body.innerHTML.trim()}
+
 const list=['Být (existovat)','bydlet','obyvatel','(nový) byt','příbytek','nábytek','dobytek','obyčej','bystrý','bylina','kobyla','býk','Přibyslav','Zbyněk'];
 const distractors=["bít (tlouct)", "bílý", "bílek", "bída", "bič", "biskup", "bitva", "bidlo", "bizon", "biologie", "obilí", "krabice", "rybíz", "nabíjet", "bicí", "bílit", "bílá", "bílo", "bití", "bílkovina", "bingo", "kabina", "kabinet", "mobil", "mobilní", "kombinace", "líbit se", "zlobit", "slíbit", "rozbít", "rozbitý", "přibít", "nabít", "dobít", "dobíjet", "vybírat", "sbírat", "sbírka", "obíhat", "ubíhat", "hbitý", "hřebík", "hřebíček", "krabička", "rybička", "rybí", "holubice", "holubička", "holubí", "žabí", "žabička", "žabinec", "trubice", "trubička", "hubička", "bígl", "bílení", "bizoní", "nabíječka", "zabírat"];
 let roundDecoys=[];
@@ -405,6 +414,7 @@ const hintCost={1:20,2:20,3:10,4:8,5:0};
 const $=id=>document.getElementById(id);
 
 let level=1, phase='ready';
+let updateCheck=null, lastUpdateCheck=-Infinity, availableUpdate=null;
 
 let order=[], placed=new Set(), selected=null, dragged=null;
 let quiz=[], quizIndex=0, quizMissed=new Set(), quizHelped=new Set(), quizResults=[];
@@ -432,6 +442,37 @@ function elapsed(){ return phase==='running' ? ((pausedAt??performance.now())-st
 function gameActive(){return phase==='running'&&pausedAt===null}
 function pageActive(){return !document.hidden&&document.hasFocus()}
 
+function cancelUpdateCheck(){
+  updateCheck?.abort();
+  updateCheck=null;
+}
+
+async function checkForUpdate(){
+  if(releaseMarkup===null||phase!=='ready'||!pageActive()||updateCheck||performance.now()-lastUpdateCheck<15000)return;
+  const check=new AbortController();
+  const url=new URL(location.href);
+  url.searchParams.set('v',Date.now().toString(36));
+  updateCheck=check;
+  const timeout=setTimeout(()=>check.abort(),5000);
+  try{
+    const response=await fetch(url,{cache:'no-store',signal:check.signal,redirect:'error'});
+    if(!response.ok)return;
+    const latest=new DOMParser().parseFromString(await response.text(),'text/html');
+    if(updateCheck!==check||phase!=='ready'||!pageActive()||!latest.getElementById('loadUpdate'))return;
+    availableUpdate=readReleaseMarkup(latest)===releaseMarkup?null:url.href;
+    $('updateNotice').hidden=availableUpdate===null;
+  }catch(e){
+    // The local game stays usable when a version check fails.
+  }finally{
+    clearTimeout(timeout);
+    if(updateCheck===check){updateCheck=null;lastUpdateCheck=performance.now();}
+  }
+}
+
+$('loadUpdate').addEventListener('click',()=>{
+  if(phase==='ready'&&availableUpdate)location.replace(availableUpdate);
+});
+
 function stopGameLoops(){
   clearInterval(timer);cancelAnimationFrame(shooterRAF);
   timer=null;shooterRAF=0;
@@ -457,6 +498,7 @@ function clearEffects(){
 }
 
 function pauseGame(){
+  cancelUpdateCheck();
   if(gameActive()){
     pausedAt=performance.now();
     stopGameLoops();
@@ -476,6 +518,7 @@ function pauseGame(){
 
 function syncGameActivity(){
   if(!pageActive()){pauseGame();return;}
+  checkForUpdate();
   if(audio&&soundOn)audio.resume().catch(()=>{});
   for(const animation of pausedAnimations)animation.play();
   pausedAnimations=[];
@@ -695,6 +738,7 @@ function prepare(n,round=1,carry=3){
   $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove()); shooterWords=[]; shooterTargetIndex=0; lives=initialLives;points=0;wave=0;missed=0;
   closeHint(); updateLevels(); updateTime(); progress();
   $('startbox').hidden=false; $('play').hidden=true; $('result').hidden=true; $('menuScore').hidden=false; showRecords();
+  checkForUpdate();
   const titles=['','Úroveň 1: Postav řadu','Úroveň 2: Lovec slov','Úroveň 3: Diamantový písař','Úroveň 4: Hlídej správná slova','Úroveň 5: Postav most'];
   const desc=[
     '',
@@ -712,6 +756,7 @@ function prepare(n,round=1,carry=3){
 
 function start(){
   if(phase!=='ready'||!pageActive()) return;
+  cancelUpdateCheck();
   audioReady();sound('start');shownThisRound=new Set();
   roundDecoys = shuffle([...distractors]).slice(0,14);
   order = shuffle(Array.from({length: level===1 ? 14 : 28}, (_,i)=>i));
