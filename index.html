@@ -228,7 +228,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
  <dt>🧱 1. Postav řadu</dt><dd>Seřadit 14 vyjmenovaných slov podle školní karty. Slova lze přetahovat nebo vybrat kliknutím a umístit do správného políčka. Limit 120 sekund; chyba −5 s, klíč −20 s. Další vyjmenované slovo <em>babyka</em> se procvičuje v doplňovačce.</dd>
  <dt>⛏ 2. Najdi slova</dt><dd>Z 28 slov vybrat všech 14 vyjmenovaných. Ostatní slova jsou náhodné chytáky. Limit 90 sekund; chyba −5 s, klíč −20 s.</dd>
  <dt>💎 3. Doplň i/y</dt><dd>Ve 12 krátkých větách vybrat správné i/y nebo í/ý. Limit 150 sekund; chyba −3 s, klíč −10 s.</dd>
- <dt>🏹 4. Sestřel slova</dt><dd>Během nejvýše 60 sekund sestřelovat kliknutím nebo dotykem pouze vyjmenovaná slova. Správný zásah +10 bodů, chyták −5 bodů a jeden život, klíč −5 bodů. Začíná se třemi životy; padající srdíčka přidávají život až do maxima 10. Za každé propadlé vyjmenované slovo se odečte jeden život. Propadnutí chytáku nebo srdíčka je bez trestu. K poháru je třeba alespoň 10 zásahů, 90 bodů a jeden zbývající život. Po úspěchu lze pokračovat do výrazně rychlejšího kola se zbývajícími životy. Druhé kolo má 1,51násobnou rychlost, třetí přibližně 1,93násobnou. Rychlost postupně míří ke čtyřnásobku; každé kolo má vlastní skóre. Do celkového skóre se započítává pouze nejlepší výsledek střílečky.</dd>
+ <dt>🏹 4. Sestřel slova</dt><dd>Během nejvýše 60 sekund sestřelovat kliknutím nebo dotykem pouze vyjmenovaná slova. Správný zásah +10 bodů, chyták −5 bodů a jeden život, klíč −5 bodů. Začíná se třemi životy; padající srdíčka přidávají život až do maxima 10. Za každé propadlé vyjmenované slovo se odečte jeden život. Propadnutí chytáku nebo srdíčka je bez trestu. K poháru je třeba alespoň 10 zásahů, 90 bodů a jeden zbývající život. Po úspěchu lze pokračovat se zbývajícími životy. Od druhého kola slova padají rychleji a střídají se jednotlivé starty s krátkými skupinkami. Druhé kolo má 1,45násobnou rychlost, třetí přibližně 1,83násobnou. Rychlost postupně míří ke čtyřnásobku; každé kolo má vlastní skóre. Do celkového skóre se započítává pouze nejlepší výsledek střílečky.</dd>
  <dt>🌉 5. Postav most</dt><dd>Vybrat správné slovo podle významu věty (např. být/bít). Každá správná odpověď přidá blok mostu, odpověď napoprvé bez klíče přinese 10 bodů. Chyba zničí poslední blok a postavička se vrátí o krok zpět; s bodovaným blokem zmizí i jeho body. Na začátku zůstane most na nule. Cílem je postavit 10 bloků, bez časového limitu.</dd>
  </dl>
  <h3>Čas, nápověda a hodnocení</h3>
@@ -521,8 +521,9 @@ let shooterWords=[], shooterTargetIndex=0, shooterRAF=0;
 const MAX_LIVES=10;
 let lives=3, points=0, wave=0, missed=0, decoys=[], audio=null, soundOn=true;
 let shooterRound=1, initialLives=3, heartsCaught=0;
-const roundSpeed=n=>1+3*(1-Math.pow(.83,n-1));
+const roundSpeed=n=>1+3*(1-Math.pow(.85,n-1));
 const speedLabel=n=>Number(roundSpeed(n).toFixed(2)).toLocaleString("cs-CZ")+"×";
+const roundSpawnDelay=n=>1.63/(roundSpeed(n)*(1+.6*(1-Math.pow(.8,n-1))));
 try{soundOn=localStorage.getItem('vs-b-sound')!=='off'}catch(e){}
 function audioReady(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
 function sound(kind){if(!soundOn||!audio||audio.state!=='running')return;try{const notes={hit:[523,784],error:[196,130],start:[392,523,659],win:[523,659,784,1047],hint:[440,587],life:[659,880,1175],end:[392,330]}[kind]||[523];const start=audio.currentTime;notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),s=start+i*.095;o.type=kind==='error'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.085,s+.012);g.gain.exponentialRampToValueAtTime(.001,s+.16);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.17)})}catch(e){}}
@@ -900,7 +901,7 @@ function prepare(n,round=1,carry=3){
   bridgeDirty.clear();bridgeSolved.clear();lastResult=null;
   errors=hints=penalty=finalTime=0;
   quiz=[]; quizIndex=0; quizMissed.clear(); quizHelped.clear(); quizResults=[];
-  $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove()); shooterWords=[]; shooterTargetIndex=0; lives=initialLives;points=0;wave=0;missed=0;
+  $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove()); shooterWords=[];pendingShooterWord=null; shooterTargetIndex=0; lives=initialLives;points=0;wave=0;missed=0;
   closeHint(); updateLevels(); updateTime(); progress();
   $('startbox').hidden=false; $('play').hidden=true; $('result').hidden=true; $('menuScore').hidden=false; showRecords();
   $('openWordsOverview').inert=false;
@@ -1097,7 +1098,8 @@ function renderQuiz(){
 function shooterSpark(x,y,emoji){const s=document.createElement('div');s.className='shooter-sparks';s.textContent=emoji;s.style.left=x+'px';s.style.top=y+'px';$('shooterArena').append(s);scheduleEffect(()=>s.remove(),340)}
 function removeShooterWord(w){w.el.remove();shooterWords=shooterWords.filter(q=>q!==w)}
 
-let fallingDeck=[], shooterGeometry=null;
+let fallingDeck=[], shooterGeometry=null, nextShooterSpawn=.3, pendingShooterWord=null;
+let shooterGroups=[], shooterBurstSize=2, shooterBurstLeft=2, shooterBurstStart=0;
 function showShooterStats(){
  $('shooterDone').textContent=shooterTargetIndex;$('shooterPoints').textContent=points;$('hearts').textContent='♥ '+lives+'/'+MAX_LIVES;$('hearts').setAttribute('aria-label',lives+' z '+MAX_LIVES+' životů');$('shooterRound').textContent=shooterRound+'. kolo · '+speedLabel(shooterRound);progress();updateTime();
 }
@@ -1118,11 +1120,19 @@ function aimBow(clientX,clientY,fire=false){
  scheduleEffect(()=>arrow.remove(),200);
 }
 $('shooterArena').addEventListener('pointermove',e=>{if(gameActive()&&level===4&&e.pointerType==='mouse')aimBow(e.clientX,e.clientY)});
-function spawnShooter(item,index,created){
- const arena=$('shooterArena'),el=document.createElement('button');el.type='button';el.className='falling-word'+(item.life?' life-bonus':'');el.textContent=item.life?'♥ +1':item.text;if(item.life)el.setAttribute('aria-label','Bonus: jeden život');arena.append(el);
- const w={text:item.text,isTarget:item.isTarget,life:!!item.life,el,created,duration:Math.max(1.5,(8.1-index*.065)/roundSpeed(shooterRound)),index,fraction:Math.random(),x:0,end:0};
+function shooterWordButton(item){
+ const el=document.createElement('button');
+ el.type='button';el.className='falling-word'+(item.life?' life-bonus':'');
+ el.textContent=item.life?'♥ +1':item.text;
+ if(item.life)el.setAttribute('aria-label','Bonus: jeden život');
+ el.style.visibility='hidden';
+ $('shooterArena').append(el);
+ return el;
+}
+function shooterFlightTime(index){return Math.max(1.5,(8.1-index*.065)/roundSpeed(shooterRound))}
+function spawnShooter(item,index,created,lane=index,el=shooterWordButton(item)){
+ const w={text:item.text,isTarget:item.isTarget,life:!!item.life,el,created,duration:shooterFlightTime(index),lane,fraction:Math.random(),width:0,height:0,x:0,end:0};
  shooterWords.push(w);
- shooterGeometry=null;
  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){e.preventDefault();shooterClick(w,e.clientX,e.clientY)}});el.addEventListener('click',e=>shooterClick(w,e.detail?e.clientX:null,e.detail?e.clientY:null));
 }
 function shooterClick(w,x,y){
@@ -1133,25 +1143,101 @@ function shooterClick(w,x,y){
  else{errors++;lives=Math.max(0,lives-1);points-=5;tell('❌ „'+w.text+'“ nepatří do řady. −5 bodů a jeden život.','error')}
  showShooterStats();if(lives===0)finish();
 }
+function scheduleNextShooterWord(e){
+  const interval=roundSpawnDelay(shooterRound);
+  const quickGap=Math.min(.23,interval*.38);
+  if(shooterBurstLeft===shooterBurstSize)shooterBurstStart=e;
+  shooterBurstLeft--;
+  if(shooterBurstLeft>0){
+    nextShooterSpawn=e+quickGap;
+    return;
+  }
+  // Give players a short pause after a burst while keeping the round's overall pace.
+  const groupEnd=shooterBurstStart+shooterBurstSize*interval*(.9+.2*Math.random());
+  nextShooterSpawn=Math.max(groupEnd,e+Math.min(.4,interval*.8));
+  if(shooterGroups.length===0)shooterGroups=shuffle(shooterRound===2?[1,1,2]:[1,2,2,3]);
+  shooterBurstSize=shooterGroups.pop();
+  shooterBurstLeft=shooterBurstSize;
+}
+
+function shooterLaneFreeAfter(word,cardHeight,duration,travel){
+  if(!word)return -Infinity;
+  const clearance=cardHeight+6;
+  const exit=word.created+word.duration;
+  if(word.end<clearance)return exit;
+  // Both the launch gap and the gap at the leading card's exit must be large enough.
+  const launch=word.created+word.duration*clearance/word.end;
+  const finish=travel>0?exit-(word.end-clearance)*duration/travel:-Infinity;
+  return Math.max(launch,finish);
+}
+
+function reflowShooterWords(e,lanes){
+  const lastInLane=Array(lanes).fill(null);
+  for(const w of shooterWords){
+    if(e>=w.created+w.duration)continue;
+    let bestLane=w.lane%lanes, earliest=Infinity;
+    for(let offset=0;offset<lanes;offset++){
+      const lane=(w.lane+offset)%lanes;
+      const available=Math.max(w.created,shooterLaneFreeAfter(lastInLane[lane],w.height,w.duration,w.end));
+      if(available<earliest){bestLane=lane;earliest=available;}
+    }
+    w.created=earliest;
+    w.lane=bestLane;
+    lastInLane[bestLane]=w;
+  }
+}
+
+function releaseShooterWord(e,lanes,height,ground){
+  if(wave===fallingDeck.length||e<nextShooterSpawn)return;
+  const item=fallingDeck[wave];
+  if(shooterRound===1){
+    spawnShooter(item,wave,e);
+    wave++;
+    nextShooterSpawn=.3+wave*roundSpawnDelay(1);
+    return;
+  }
+  pendingShooterWord??=shooterWordButton(item);
+  const cardHeight=pendingShooterWord.offsetHeight;
+  const travel=Math.max(0,height-ground-cardHeight-3);
+  const duration=shooterFlightTime(wave);
+  for(let offset=0;offset<lanes;offset++){
+    const lane=(wave+offset)%lanes;
+    const blocked=shooterWords.some(w=>w.lane%lanes===lane&&shooterLaneFreeAfter(w,cardHeight,duration,travel)>e);
+    if(blocked)continue;
+    spawnShooter(item,wave,e,lane,pendingShooterWord);
+    pendingShooterWord=null;
+    wave++;
+    scheduleNextShooterWord(e);
+    return;
+  }
+}
 function stepShooter(){
  if(level!==4||!gameActive())return;
  const e=elapsed();if(e>=60){finish();return;}
- // Every word gets a full flight before the end. Stagger launches to keep 3–5 blocks visible.
- while(wave<fallingDeck.length&&e>=.3+wave*1.63){spawnShooter(fallingDeck[wave],wave,e);wave++;}
   const arena=$('shooterArena'),width=arena.clientWidth,height=arena.clientHeight;
   const ground=arena.querySelector('.shooter-ground').offsetHeight;
-  if(!shooterGeometry||width!==shooterGeometry.width||height!==shooterGeometry.height||ground!==shooterGeometry.ground){
-    shooterGeometry={width,height,ground};
-    const lanes=width>=580?3:2,laneWidth=width/lanes;
+  const lanes=width>=580?3:2;
+  const resized=!shooterGeometry||width!==shooterGeometry.width||height!==shooterGeometry.height||ground!==shooterGeometry.ground;
+  if(resized||shooterWords.some(w=>!w.width)){
+    const laneWidth=width/lanes;
     for(const w of shooterWords){
-      w.x=(w.index%lanes)*laneWidth+5+w.fraction*Math.max(0,laneWidth-w.el.offsetWidth-10);
-      w.end=Math.max(0,height-ground-w.el.offsetHeight-3);
+      if(!resized&&w.width)continue;
+      w.width=w.el.offsetWidth;w.height=w.el.offsetHeight;
+      w.end=Math.max(0,height-ground-w.height-3);
     }
+    if(resized&&shooterGeometry)reflowShooterWords(e,lanes);
+    for(const w of shooterWords)w.x=(w.lane%lanes)*laneWidth+5+w.fraction*Math.max(0,laneWidth-w.width-10);
+    shooterGeometry={width,height,ground};
   }
   for(const w of [...shooterWords]){
     const p=(e-w.created)/w.duration;
+    if(p<0){
+      w.el.style.visibility='hidden';
+      continue;
+    }
     if(p<1){
-      w.el.style.transform=`translate(${w.x}px, ${Math.max(0,p)*w.end}px)`;
+      w.el.style.transform=`translate(${w.x}px, ${p*w.end}px)`;
+      if(w.el.style.visibility)w.el.style.removeProperty('visibility');
       continue;
     }
     removeShooterWord(w);
@@ -1162,6 +1248,7 @@ function stepShooter(){
       if(lives===0){finish();return;}
     }
   }
+ releaseShooterWord(e,lanes,height,ground);
  if(wave===fallingDeck.length&&shooterWords.length===0){finish();return;}
  shooterRAF=requestAnimationFrame(stepShooter);
 }
@@ -1169,14 +1256,18 @@ function initShooter(){
  const arena=$('shooterArena');
  const palettes=['meadow','birch','taiga','hills'].filter(name=>name!==arena.dataset.palette);
  arena.dataset.palette=palettes[Math.floor(Math.random()*palettes.length)];
+ nextShooterSpawn=.3;pendingShooterWord=null;
+ shooterGroups=[];shooterBurstSize=shooterBurstLeft=2;
+ shooterGeometry=null;
  $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove());shooterWords=[];shooterTargetIndex=0;lives=initialLives;points=0;wave=0;missed=0;heartsCaught=0;
  fallingDeck=shuffle([...list.map(text=>({text,isTarget:true})),...shuffle([...distractors]).slice(0,14).map(text=>({text,isTarget:false}))]);
- // Four bonus opportunities, spaced through the round. First arrives within roughly 5–7 seconds.
+ // Four bonus opportunities throughout the round.
  for(const i of [25,18,11,3].map(x=>x+Math.floor(Math.random()*2)))fallingDeck.splice(i,0,{text:'♥',isTarget:false,life:true});
- $('shooterBow').style.removeProperty('--aim');$('shooterInfo').textContent='Sestřel vyjmenovaná slova, jinak ztratíš život. Chytáky nech propadnout. Srdíčko přidá život. Po výhře můžeš zkusit rychlejší kolo!';showShooterStats();
+ $('shooterBow').style.removeProperty('--aim');$('shooterInfo').textContent='Sestřel vyjmenovaná slova. Chytáky nech propadnout. Od druhého kola slova padají i v rychlých skupinkách.';showShooterStats();
 }
 function finishShooter(){
  if(!gameActive())return;finalTime=Math.min(60,elapsed());phase='finished';document.body.classList.remove('game-running');stopGameLoops();shooterWords.forEach(w=>w.el.remove());shooterWords=[];
+ pendingShooterWord?.remove();pendingShooterWord=null;
  closeHint();$('hintBtn').disabled=true;showShooterStats();const win=lives>0&&shooterTargetIndex>=10&&points>=90,perfect=win&&shooterTargetIndex===14&&errors===0&&hints===0;
  $('menuScore').hidden=true; recordResult(win); $('result').hidden=false;$('result').className='result '+(win?'win':'fail');$('board4').hidden=true;$('next').hidden=false;
  $('reward').innerHTML=win?'<span class="medal">'+(perfect?'💎':'🏹')+'</span>'+trophy:'<span class="medal" aria-label="Nesplněno">'+(lives===0?'💔':'🎯')+'</span>';
@@ -1184,7 +1275,7 @@ function finishShooter(){
  $('resultStats').textContent='Body: '+points+' · Zásahy: '+shooterTargetIndex+'/14 · Chybné zásahy: '+errors+' · Propadlá slova: '+missed+' · Životy: '+lives+'/'+MAX_LIVES+' · Získaná srdíčka: '+heartsCaught+' · '+shooterRound+'. kolo · Čas: '+timefmt(Math.floor(finalTime));
  const missing=[];if(shooterTargetIndex<10)missing.push('ještě '+(10-shooterTargetIndex)+' správných zásahů');if(points<90)missing.push('ještě '+(90-points)+' bodů');if(lives===0)missing.push('alespoň jeden zbývající život');
  $('resultText').textContent=win?(perfect?'Všech 14 slov bez jediné chyby a bez klíče!':'Získáváš zlatý pohár!'):(lives===0?'Došly ti životy. ':'Kolo skončilo. ')+'K poháru ti chybí: '+missing.join(', ')+'. Zkus to znovu!';
- $('nextRound').hidden=!win;$('nextRound').textContent='➜ Rychlejší kolo střílečky – '+speedLabel(shooterRound+1);$('roundNote').hidden=!win;$('roundNote').textContent='Do dalšího kola si vezmeš '+lives+' životů. Slova budou rychlejší.';
+ $('nextRound').hidden=!win;$('nextRound').textContent='➜ Rychlejší kolo střílečky – '+speedLabel(shooterRound+1);$('roundNote').hidden=!win;$('roundNote').textContent='Do dalšího kola si vezmeš '+lives+' životů. Slova budou rychlejší a budou se objevovat ve skupinkách.';
  tell(win?'🏆 Výprava dokončena!':lives===0?'❌ Výprava nesplněna: došly životy.':'❌ Výprava nesplněna: nestačil počet zásahů nebo bodů.',win?'success':'error');sound(win?'win':'end');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
