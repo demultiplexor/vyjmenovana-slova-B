@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Výprava za vyjmenovanými slovy – B</title>
+<link id="appIcon" rel="icon" type="image/svg+xml">
 <style>
 :root{
   --ink:#26392e;--grass:#79b74e;--earth:#805337;--paper:#fffdf0;--gold:#ffda69;
@@ -15,6 +16,10 @@ header,main{max-width:1000px;margin:auto;padding:16px}
 header{display:flex;align-items:center;gap:18px}
 h1{font-size:clamp(23px,4vw,36px);margin:0;line-height:1.15}
 p{margin:7px 0}.subtitle{font-weight:500}svg{image-rendering:pixelated;flex-shrink:0}
+.subtitle a{color:#244e37;text-underline-offset:2px}
+.subtitle a[inert]{color:inherit;text-decoration:none}
+.word-overview{columns:2;column-gap:24px;padding-inline-start:24px}
+.word-overview li{break-inside:avoid;padding:2px 0}
 button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #1661c5;outline-offset:3px}
 .pause-notice{position:fixed;z-index:60;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 12px;border:2px solid #b88d55;border-radius:4px;background:var(--paper);text-align:center;pointer-events:none}
 .action{background:var(--gold);border:2px solid #886d35;box-shadow:0 4px #886d35;padding:9px 14px;border-radius:4px}
@@ -32,6 +37,8 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3p
   text-wrap:balance;
 }
 .startbox #startRules{margin-block:8px}
+.shooter-resume{margin:8px 0 0}
+.shooter-resume .action{min-height:44px;max-width:100%}
 .startbox details{max-inline-size:68ch;margin:6px auto}
 .startbox summary{padding:5px;color:#516447;font-size:14px;cursor:pointer}
 .startbox details p{line-height:1.45;text-wrap:pretty}
@@ -49,7 +56,7 @@ h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 
 .choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.choice-grid .word{justify-content:center;text-align:center;min-height:54px}.word.found{background:#d7f0bc;border-color:#71a64b;box-shadow:none;cursor:default}.word.wrong{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}
 .quiz{text-align:center;padding:22px 12px}.quiz-counter{font-size:14px;color:#516447}.quiz-sentence{font-size:clamp(23px,5vw,36px);line-height:1.55;margin:20px auto;max-width:680px}.blank{display:inline-block;min-width:1.1em;background:#fff2ba;border-bottom:4px solid #b88d55;color:#875b15}.answer-row{display:flex;justify-content:center;gap:16px;margin:18px 0}.answer{width:95px;min-height:70px;font-size:36px;text-align:center;justify-content:center;cursor:pointer}.answer.wrong{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.quiz-explanation{font-weight:500;color:#516447;min-height:25px}.quiz-history{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:15px 0}.quiz-dot{width:20px;height:20px;border:2px solid #9aa88a;background:#f0f3e7;border-radius:2px}.quiz-dot.done{background:#79b74e;border-color:#487e32}.quiz-dot.current{background:#ffda69;border-color:#886d35}.quiz-dot.assisted{background:#e8bc36;border-color:#886d35}
 .trophy{width:128px;height:128px;max-width:100%;margin:auto;animation:rise .5s ease-out}.result.win{border-color:#b88a24;border-top-color:#e8bc36;background:#fff8d8}.result.fail{border-color:#ab8261;border-top-color:#ab8261}.gem{font-size:70px;animation:rise .5s ease-out;display:block}.result-summary{font-variant-numeric:tabular-nums}
-.shooter-panel{padding:12px}.shooter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tiny{font-size:12px;color:#516447}.shooter-target{font-size:18px;font-weight:800}.shooter-arena{position:relative;height:420px;overflow:hidden;border:3px solid #7f9e57;border-radius:6px;background:linear-gradient(#c8efff 0 70%,#def4c9 70% 100%)}.shooter-cloud{position:absolute;background:rgba(255,255,255,.8);border-radius:999px}.shooter-cloud.c1{width:80px;height:24px;left:6%;top:9%}.shooter-cloud.c2{width:110px;height:28px;left:62%;top:14%}.shooter-ground{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(#79b74e 0 24px,#805337 24px 100%)}.falling-word{position:absolute;min-width:92px;max-width:180px;padding:8px 10px;min-height:38px;border-radius:4px;border:2px solid #4f6f92;background:#fff;box-shadow:0 2px #7f9e57;font:700 15px system-ui,sans-serif;color:#26392e;cursor:crosshair;line-height:1.1}.falling-word.target{border-color:#3c6d2f;background:#f8ffe9}.falling-word.fake{border-color:#8f6d41;background:#fff7ea}.falling-word.hit{background:#d7f0bc;border-color:#71a64b;box-shadow:none}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.shooter-help{font-size:14px;font-weight:500;color:#516447;margin-top:10px}.shooter-sparks{position:absolute;pointer-events:none;font-size:26px;animation:rise .35s ease-out}
+.shooter-panel{padding:12px}.shooter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tiny{font-size:12px;color:#516447}.shooter-target{font-size:18px;font-weight:800}.shooter-arena{position:relative;height:420px;overflow:hidden;border:3px solid #7f9e57;border-radius:6px;background:linear-gradient(var(--arena-sky,#c8efff) 0 70%,var(--arena-horizon,#def4c9) 70% 100%)}.shooter-cloud{position:absolute;background:rgba(255,255,255,.8);border-radius:999px}.shooter-cloud.c1{width:80px;height:24px;left:6%;top:9%}.shooter-cloud.c2{width:110px;height:28px;left:62%;top:14%}.shooter-ground{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(#79b74e 0 24px,#805337 24px 100%)}.falling-word{position:absolute;min-width:92px;max-width:180px;padding:8px 10px;min-height:38px;border-radius:4px;border:2px solid #4f6f92;background:#fff;box-shadow:0 2px #7f9e57;font:700 15px system-ui,sans-serif;color:#26392e;cursor:crosshair;line-height:1.1}.falling-word.target{border-color:#3c6d2f;background:#f8ffe9}.falling-word.fake{border-color:#8f6d41;background:#fff7ea}.falling-word.hit{background:#d7f0bc;border-color:#71a64b;box-shadow:none}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.shooter-help{font-size:14px;font-weight:500;color:#516447;margin-top:10px}.shooter-sparks{position:absolute;pointer-events:none;font-size:26px;animation:rise .35s ease-out}
 .land{height:24px;margin-top:24px;background:repeating-linear-gradient(90deg,#79b74e 0 28px,#6ba944 28px 56px);border-bottom:12px solid #805337}
 [hidden]{display:none!important}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -57,7 +64,7 @@ h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 
 @media(max-width:540px){header,main{padding:10px}header svg{width:48px;height:48px}.board{gap:7px;grid-template-columns:1fr}.panel{padding:6px}h2{font-size:15px}.word,.slot{font-size:14px;padding:5px;min-height:40px;gap:3px}.number{min-width:19px}.placeholder{font-size:11px}.hint ol{columns:1}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stats{gap:4px}.stat{padding:7px}.stat small{font-size:11px}.startbox,.result{padding:14px}.answer{width:78px;min-height:58px;font-size:30px}.shooter-arena{height:360px}.falling-word{min-width:76px;max-width:140px;padding:6px 8px;font-size:13px}.shooter-target{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.sound-toggle{margin-left:auto;white-space:nowrap}.shooter-mode{margin:16px auto;max-width:460px;text-align:left;background:#eaf5db;border:2px solid #8eaa6c;border-radius:5px;padding:12px}.shooter-mode label{display:block;margin:8px 0;cursor:pointer}.shooter-head .shooter-target{font-variant-numeric:tabular-nums}.hearts{letter-spacing:3px;color:#b83838;font-size:23px}.falling-word.target,.falling-word.fake{border-color:#9c7948;background:#fff2cf;box-shadow:0 4px #a98853}.falling-word.hit{background:#d7f0bc;border-color:#71a64b}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e}.falling-word{font-size:clamp(14px,2.1vw,20px);min-height:44px;max-width:46%;min-width:0;width:max-content;padding:9px 13px;touch-action:manipulation;z-index:2}.shooter-sparks{z-index:4}.shooter-arena{cursor:crosshair}.shooter-ground{background:repeating-linear-gradient(90deg,#79b74e 0 24px,#6ba944 24px 48px) 0 0/100% 20px no-repeat,repeating-linear-gradient(90deg,#805337 0 24px,#966846 24px 48px)}.medal{display:block;font-size:72px;animation:rise .6s ease-out}.result.win .medal{filter:drop-shadow(0 5px 0 #e3c56b)}.stat strong{white-space:nowrap}.shooter-flash{background:#a0db6b!important}.shooter-miss{color:#8c2920}.startbox p{line-height:1.55}.result .action{margin:8px 4px}@media(max-width:540px){.falling-word{font-size:14px;padding:7px;min-height:42px}.shooter-head{gap:8px}.shooter-head .shooter-target{font-size:15px}.sound-toggle{margin-left:0}}
+.sound-toggle{margin-left:auto;white-space:nowrap}.shooter-mode{margin:16px auto;max-width:460px;text-align:left;background:#eaf5db;border:2px solid #8eaa6c;border-radius:5px;padding:12px}.shooter-mode label{display:block;margin:8px 0;cursor:pointer}.shooter-head .shooter-target{font-variant-numeric:tabular-nums}.hearts{letter-spacing:3px;color:#b83838;font-size:23px}.falling-word.target,.falling-word.fake{border-color:#9c7948;background:#fff2cf;box-shadow:0 4px #a98853}.falling-word.hit{background:#d7f0bc;border-color:#71a64b}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e}.falling-word{font-size:clamp(14px,2.1vw,20px);min-height:44px;max-width:46%;min-width:0;width:max-content;padding:9px 13px;touch-action:manipulation;z-index:2}.shooter-sparks{z-index:4}.shooter-arena{cursor:crosshair}.shooter-ground{background:repeating-linear-gradient(90deg,var(--arena-grass,#79b74e) 0 24px,var(--arena-grass-shade,#6ba944) 24px 48px) 0 0/100% 20px no-repeat,repeating-linear-gradient(90deg,var(--arena-soil,#805337) 0 24px,var(--arena-soil-shade,#966846) 24px 48px)}.medal{display:block;font-size:72px;animation:rise .6s ease-out}.result.win .medal{filter:drop-shadow(0 5px 0 #e3c56b)}.stat strong{white-space:nowrap}.shooter-flash{background:#a0db6b!important}.shooter-miss{color:#8c2920}.startbox p{line-height:1.55}.result .action{margin:8px 4px}@media(max-width:540px){.falling-word{font-size:14px;padding:7px;min-height:42px}.shooter-head{gap:8px}.shooter-head .shooter-target{font-size:15px}.sound-toggle{margin-left:0}}
 
 #mobileSelected,#gameSound{display:none}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -106,6 +113,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header>div{flex:1;min-width:0}header>.sound-toggle{flex:0 0 auto;flex-direction:row;gap:6px;align-self:flex-start;margin-left:auto;min-height:44px;padding:8px 12px;font-size:14px;white-space:nowrap}
 @media(max-width:700px), (pointer:coarse) and (max-height:600px){header>.sound-toggle{width:44px;min-width:44px;height:44px;padding:0;gap:0;flex-direction:row;font-size:22px}header>.sound-toggle .sound-label{display:none}}
 
+.shooter-arena[data-palette="meadow"]{--arena-sky:#c8efff;--arena-horizon:#def4c9;--arena-grass:#79b74e;--arena-grass-shade:#6ba944;--arena-soil:#805337;--arena-soil-shade:#966846}
+.shooter-arena[data-palette="birch"]{--arena-sky:#d0e5f7;--arena-horizon:#e7efcf;--arena-grass:#80a95a;--arena-grass-shade:#72994d;--arena-soil:#875e42;--arena-soil-shade:#9b6f4f}
+.shooter-arena[data-palette="taiga"]{--arena-sky:#cce6e6;--arena-horizon:#dcead4;--arena-grass:#6f9c5d;--arena-grass-shade:#618e52;--arena-soil:#76593f;--arena-soil-shade:#8a684b}
+.shooter-arena[data-palette="hills"]{--arena-sky:#dedff3;--arena-horizon:#e5edd2;--arena-grass:#81a361;--arena-grass-shade:#729456;--arena-soil:#855b44;--arena-soil-shade:#986d52}
 .shooter-bow{position:absolute;z-index:3;left:50%;bottom:var(--bow-bottom,23px);width:62px;height:42px;transform:translateX(-50%);pointer-events:none}
 .bow-aim{position:absolute;inset:0;transform:rotate(var(--aim,0rad)) scale(var(--bow-scale,1));transition:transform .055s linear;filter:drop-shadow(0 1px 0 #38281b)}
 .bow-wood{position:absolute;inset:0;background:linear-gradient(#d5a467 22%,#a4703d 45%,#744925 72%);clip-path:polygon(4% 72%,4% 51%,14% 51%,14% 34%,26% 34%,26% 22%,40% 22%,40% 14%,60% 14%,60% 22%,74% 22%,74% 34%,86% 34%,86% 51%,96% 51%,96% 72%,84% 72%,84% 60%,74% 60%,74% 48%,62% 48%,62% 39%,38% 39%,38% 48%,26% 48%,26% 60%,16% 60%,16% 72%)}
@@ -195,7 +206,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
 </head>
 <body>
 <header>
-<svg width="76" height="76" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+<svg id="titleLogo" width="76" height="76" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
   <clipPath id="titleBlockB"><path clip-rule="evenodd" d="M1 1h10v1h2v1h1v4h-1v2h1v4h-1v1h-2v1H1zM5 4v3h5V4zM5 9v3h5V9z"/></clipPath>
   <g clip-path="url(#titleBlockB)">
     <path fill="#4c7934" d="M1 1h14v5H1z"/><path fill="#78b64b" d="M1 1h14v3H1z"/>
@@ -203,7 +214,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <path fill="#a6d86c" d="M2 1h3v1H2zM9 2h4v1H9z"/><path fill="#d3a66d" d="M3 11h2v2H3zM11 12h2v1h-2z"/>
   </g>
 </svg>
-<div><h1>Výprava za slovy: B</h1><p class="subtitle">Vyber si kteroukoli z pěti výprav. Získej poháry, diamant a titul mistra střelce!</p></div>
+<div><h1>Výprava za slovy: B</h1><p class="subtitle">Vyber si kteroukoli z pěti výprav za <a href="#wordsOverview" id="openWordsOverview" aria-haspopup="dialog">vyjmenovanými slovy po B</a>. Získej poháry, diamant a titul mistra střelce!</p></div>
 <div class="header-actions"><button class="level sound-toggle" id="soundToggle" aria-pressed="true">🔊 Zvuk zapnutý</button><button type="button" class="level help-toggle" id="helpToggle" aria-label="Jak hra funguje – informace pro rodiče" title="Jak hra funguje – informace pro rodiče" aria-haspopup="dialog">?</button></div>
 </header>
 <dialog class="parent-guide" id="parentGuide" aria-labelledby="guideTitle">
@@ -232,6 +243,14 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
 
  <button type="button" class="action guide-bottom" id="guideDone">Rozumím, zpět do hry</button>
  </div>
+</dialog>
+
+<dialog class="parent-guide" id="wordsOverview" aria-labelledby="wordsOverviewTitle">
+  <div class="guide-top"><h2 id="wordsOverviewTitle">Vyjmenovaná slova po B</h2><button class="level guide-close" id="closeWordsOverview" type="button" aria-label="Zavřít přehled" autofocus>✕</button></div>
+  <div class="guide-body">
+    <ol class="word-overview" id="wordsOverviewList"></ol>
+    <p>Slovo <strong>babyka</strong> si procvičíš v doplňovačce.</p>
+  </div>
 </dialog>
 
 <dialog class="parent-guide" id="resetProgress" aria-labelledby="resetProgressTitle" aria-describedby="resetProgressDescription">
@@ -267,6 +286,9 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
     <p id="shooterStartRules"></p>
   </details>
   <button id="start" class="action">▶ Spustit hru</button>
+  <div class="shooter-resume" id="shooterResume" hidden>
+    <button class="action secondary" id="startBestRound" type="button"></button>
+  </div>
   <div id="updateNotice" class="update-notice" hidden>
     <p role="status">Je dostupná nová verze hry.</p>
     <button id="loadUpdate" class="action secondary" type="button">Načíst novou verzi</button>
@@ -659,6 +681,7 @@ function progress(){
 let records=[null,null,null,null,null];
 let passed=[false,false,false,false,false];
 let bestTimes=[null,null,null], lastResult=null;
+let bestShooterRound=1;
 let resultsKey=progressKey(resultsKeyBase);
 const legacyProgressKeys=['vs-b-records-v43','vs-b-passed-v44','vs-b-best-times-v513','vs-b-level2','vs-b-level3','vs-b-level4'];
 if(!progressGeneration){
@@ -691,6 +714,7 @@ function mergeStoredResults(){
    const time=saved.bestTimes?.[i];
    if(typeof time==='number'&&time>=0&&time<=limits[i+1])bestTimes[i]=Math.min(bestTimes[i]??Infinity,time);
   }
+  if(Number.isSafeInteger(saved.bestShooterRound))bestShooterRound=Math.max(bestShooterRound,saved.bestShooterRound);
  }catch(e){}
  return raw;
 }
@@ -698,7 +722,7 @@ mergeStoredResults();
 
 function saveResults(){
  const previous=mergeStoredResults();
- const merged=JSON.stringify({records,passed,bestTimes});
+ const merged=JSON.stringify({records,passed,bestTimes,bestShooterRound});
  if(merged===previous)return;
  try{localStorage.setItem(resultsKey,merged)}catch(e){}
 }
@@ -714,6 +738,7 @@ window.addEventListener('storage',e=>{
  else saveResults();
  updateLevels();
  showRecords();
+ refreshShooterResume();
 });
 function timedScore(n,seconds,err,help,penaltySeconds){
  const over=Math.max(0,seconds+penaltySeconds-limits[n]);
@@ -735,6 +760,10 @@ function recordResult(win){
  if(win&&level<=3)bestTimes[level-1]=Math.min(bestTimes[level-1]??Infinity,finalTime);
  lastResult=value;
  updateLevels();showRecords();
+ persistResults();
+}
+
+function persistResults(){
  // Serialize read and write across tabs where Web Locks are available.
  const key=resultsKey;
  const save=()=>{if(key===resultsKey&&readProgressGeneration()===progressGeneration)saveResults()};
@@ -750,9 +779,16 @@ function loadProgressGeneration(generation){
   records.fill(null);
   passed.fill(false);
   bestTimes.fill(null);
+  bestShooterRound=1;
   mergeStoredResults();
   $('resetProgress').close();
   prepare(1);
+}
+
+function refreshShooterResume(){
+  const canResume=level===4&&bestShooterRound>shooterRound;
+  $('shooterResume').hidden=!canResume;
+  if(canResume)$('startBestRound').textContent='▶ Hrát '+bestShooterRound+'. kolo – '+speedLabel(bestShooterRound);
 }
 
 $('openProgressReset').addEventListener('click',()=>{
@@ -867,6 +903,8 @@ function prepare(n,round=1,carry=3){
   $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove()); shooterWords=[]; shooterTargetIndex=0; lives=initialLives;points=0;wave=0;missed=0;
   closeHint(); updateLevels(); updateTime(); progress();
   $('startbox').hidden=false; $('play').hidden=true; $('result').hidden=true; $('menuScore').hidden=false; showRecords();
+  $('openWordsOverview').inert=false;
+  refreshShooterResume();
   checkForUpdate();
   const desc=[
     '',
@@ -905,6 +943,7 @@ function start(){
   }
   if(level===5)bridgeQuestions=shuffle(adaptivePick(twins,10,new Set()));
   phase='running'; document.body.classList.add('game-running','level-'+level);window.scrollTo(0,0); startTime=performance.now();
+  $('openWordsOverview').inert=true;
   $('startbox').hidden=true; $('play').hidden=false; $('result').hidden=true; $('menuScore').hidden=true;
   $('hintBtn').disabled=false;
   for(let i=1;i<=5;i++) $('board'+i).hidden=level!==i;
@@ -914,7 +953,15 @@ function start(){
   tell(level===1?'Přetáhni slovo na správné číslo nebo klepni na obě políčka.':level===2?'Klikni pouze na vyjmenovaná slova.':level===3?'Přečti větu a vyber správné písmenko.':'Klikni na vyjmenovaná slova a ignoruj chytáky.');
   if(level===5){$('hintTitle').textContent='🔑 Nápověda';$('rules').textContent='Bez časového limitu · Chyba zničí poslední blok · 10 bodů za odpověď napoprvé bez klíče';tell('Vyber správné slovo a postav blok mostu.');}
   render();
-  if(level===4){$('rules').textContent='Správně +10 bodů · Chyták −5 bodů a 1 život · Propadlé vyjmenované slovo −1 život · ♥ +1 život (max. 10) · Klíč −5 bodů';initShooter();}
+  if(level===4){
+    $('rules').textContent='Správně +10 bodů · Chyták −5 bodů a 1 život · Propadlé vyjmenované slovo −1 život · ♥ +1 život (max. 10) · Klíč −5 bodů';
+    if(shooterRound>bestShooterRound){bestShooterRound=shooterRound;persistResults();}
+    initShooter();
+  }
+  if(!matchMedia('(max-width:700px), (pointer:coarse) and (max-height:600px)').matches){
+    const board=$('board'+level);
+    board.scrollIntoView({block:board.offsetHeight>window.innerHeight?'start':'center',behavior:'instant'});
+  }
   updateTime();
   startGameLoops();
 }
@@ -1119,6 +1166,9 @@ function stepShooter(){
  shooterRAF=requestAnimationFrame(stepShooter);
 }
 function initShooter(){
+ const arena=$('shooterArena');
+ const palettes=['meadow','birch','taiga','hills'].filter(name=>name!==arena.dataset.palette);
+ arena.dataset.palette=palettes[Math.floor(Math.random()*palettes.length)];
  $('shooterArena').querySelectorAll('.falling-word,.shooter-sparks,.shooter-arrow').forEach(e=>e.remove());shooterWords=[];shooterTargetIndex=0;lives=initialLives;points=0;wave=0;missed=0;heartsCaught=0;
  fallingDeck=shuffle([...list.map(text=>({text,isTarget:true})),...shuffle([...distractors]).slice(0,14).map(text=>({text,isTarget:false}))]);
  // Four bonus opportunities, spaced through the round. First arrives within roughly 5–7 seconds.
@@ -1171,6 +1221,7 @@ function renderBridge(){
 }
 function finish(){
   if(!gameActive())return;
+  $('openWordsOverview').inert=false;
   if(level===5){finalTime=elapsed();phase='finished';stopGameLoops();document.body.classList.remove('game-running');closeHint();$('hintBtn').disabled=true;updateTime();recordResult(true);$('result').hidden=false;$('result').className='result win';$('reward').innerHTML='<span class="gem">💎</span>'+trophy;$('resultTitle').textContent='Most postaven! Poklad je tvůj!';$('resultStats').textContent='10/10 bloků · '+bridgeClean+'/10 bez chyby a klíče · '+bridgeClean*10+' bodů · Chyby '+errors+' · Čas '+timefmt(Math.floor(finalTime));$('resultText').textContent='Dostal/a ses k diamantové truhle!';$('next').hidden=false;sound('win');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});return;}
   if(level===4){finishShooter();return;}
   finalTime=elapsed(); phase='finished';document.body.classList.remove('game-running');stopGameLoops();
@@ -1187,7 +1238,20 @@ function finish(){
   sound(win?'win':'end');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
-for(const word of list){ const li=document.createElement('li'); li.textContent=word; $('key').append(li); }
+for(const word of list){
+  const li=document.createElement('li');
+  li.textContent=word;
+  $('key').append(li);
+  $('wordsOverviewList').append(li.cloneNode(true));
+}
+const faviconLogo=$('titleLogo').cloneNode(true);
+faviconLogo.setAttribute('xmlns','http://www.w3.org/2000/svg');
+$('appIcon').href='data:image/svg+xml,'+encodeURIComponent(faviconLogo.outerHTML);
+$('openWordsOverview').addEventListener('click',e=>{
+  e.preventDefault();
+  if(phase!=='running')$('wordsOverview').showModal();
+});
+$('closeWordsOverview').addEventListener('click',()=>$('wordsOverview').close());
 $('hintBtn').addEventListener('click', ()=>{
   if(!gameActive()) return;
   const show=$('hint').hidden;
@@ -1203,6 +1267,11 @@ $('start').addEventListener('click', start);
 $('reset').addEventListener('click', ()=>prepare(level));
 $('retry').addEventListener('click', ()=>level===4?prepare(4,shooterRound,3):prepare(level));
 $('nextRound').addEventListener('click',()=>{if(level!==4||phase!=='finished'||$('nextRound').hidden)return;const next=shooterRound+1,carry=lives;prepare(4,next,carry);start();});
+$('startBestRound').addEventListener('click',()=>{
+  if(level!==4||phase!=='ready'||bestShooterRound<=shooterRound)return;
+  prepare(4,bestShooterRound);
+  start();
+});
 $('nextLevel').addEventListener('click',()=>{
   if(phase!=='finished'||level>=levelNames.length)return;
   prepare(level+1);
