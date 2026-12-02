@@ -10,10 +10,22 @@
   --ink:#26392e;--grass:#79b74e;--earth:#805337;--paper:#fffdf0;--gold:#ffda69;
 }
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:600 16px system-ui,sans-serif;background:linear-gradient(#bfe9fa 0 170px,#e6f4ce 170px 100%);min-height:100vh}
+body{margin:0;color:var(--ink);font:600 16px system-ui,sans-serif;background:linear-gradient(var(--page-sky,#d4edf7),var(--page-ground,#edf5df) 72vh);min-height:100vh;isolation:isolate}
+.page-landscape{position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:.43;image-rendering:pixelated;pointer-events:none;--scene-grass:var(--page-hills,#80a868);--scene-shade:var(--page-shade,#62835d);--scene-soil:#79654e}
+body[data-page-area="2"]{--page-sky:#e1edf0;--page-ground:#f3efdf;--page-hills:#a9a16c;--page-shade:#827d61}
+body[data-page-area="3"]{--page-sky:#e5e9f8;--page-ground:#f0f3e7;--page-hills:#9daaa2;--page-shade:#7b879a}
+body[data-page-area="4"]{--page-sky:#d9eeeb;--page-ground:#eaf3e3;--page-hills:#88a88c;--page-shade:#678c79}
+body[data-page-area="5"]{--page-sky:#d8edf8;--page-ground:#eaf2ed;--page-hills:#8fad99;--page-shade:#729499}
 body:not(.game-running) #hud{display:none}
 header,main{max-width:1000px;margin:auto;padding:16px}
-header{display:flex;align-items:center;gap:18px}
+.game-header{position:relative;overflow:hidden;background:#ceeaf6;border-bottom:1px solid #a8cbdc}
+.game-header::before,.game-header::after{
+ content:"";position:absolute;pointer-events:none;background:#fff;opacity:.62;
+ clip-path:polygon(0 60%,9% 60%,9% 42%,25% 42%,25% 22%,45% 22%,45% 7%,68% 7%,68% 22%,81% 22%,81% 42%,92% 42%,92% 60%,100% 60%,100% 92%,0 92%);
+}
+.game-header::before{width:clamp(74px,13vw,162px);height:44px;left:max(8px,calc(50% - 570px));bottom:10px}
+.game-header::after{width:clamp(66px,11vw,134px);height:35px;right:max(12px,calc(50% - 550px));top:9px}
+header{position:relative;z-index:1;display:flex;align-items:center;gap:18px}
 h1{font-size:clamp(23px,4vw,36px);margin:0;line-height:1.15}
 p{margin:7px 0}.subtitle{font-weight:500}svg{image-rendering:pixelated;flex-shrink:0}
 .subtitle a{color:#244e37;text-underline-offset:2px}
@@ -58,6 +70,11 @@ h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 
 .trophy{width:128px;height:128px;max-width:100%;margin:auto;animation:rise .5s ease-out}.result.win{border-color:#b88a24;border-top-color:#e8bc36;background:#fff8d8}.result.fail{border-color:#ab8261;border-top-color:#ab8261}.gem{font-size:70px;animation:rise .5s ease-out;display:block}.result-summary{font-variant-numeric:tabular-nums}
 .shooter-panel{padding:12px}.shooter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.tiny{font-size:12px;color:#516447}.shooter-target{font-size:18px;font-weight:800}.shooter-arena{position:relative;height:420px;overflow:hidden;border:3px solid #7f9e57;border-radius:6px;background:linear-gradient(var(--arena-sky,#c8efff) 0 70%,var(--arena-horizon,#def4c9) 70% 100%)}.shooter-ground{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(#79b74e 0 24px,#805337 24px 100%)}.falling-word{position:absolute;min-width:92px;max-width:180px;padding:8px 10px;min-height:38px;border-radius:4px;border:2px solid #4f6f92;background:#fff;box-shadow:0 2px #7f9e57;font:700 15px system-ui,sans-serif;color:#26392e;cursor:crosshair;line-height:1.1}.falling-word.target{border-color:#3c6d2f;background:#f8ffe9}.falling-word.fake{border-color:#8f6d41;background:#fff7ea}.falling-word.hit{background:#d7f0bc;border-color:#71a64b;box-shadow:none}.falling-word.boom{background:#ffd4ce;border-color:#d94d3e;animation:shake .22s}.shooter-help{font-size:14px;font-weight:500;color:#516447;margin-top:10px}.shooter-sparks{position:absolute;pointer-events:none;font-size:26px;animation:rise .35s ease-out}
 .land{height:24px;margin-top:24px;background:repeating-linear-gradient(90deg,#79b74e 0 28px,#6ba944 28px 56px);border-bottom:12px solid #805337}
+@media(min-width:701px) and (pointer:fine){
+ body{display:flex;flex-direction:column}
+ header,main{width:100%;margin-block:0}
+ .land{flex:none;margin-top:auto}
+}
 [hidden]{display:none!important}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes rise{from{transform:translateY(12px) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
@@ -70,12 +87,12 @@ h2{font-size:19px;margin:0 0 10px}.board{display:grid;grid-template-columns:1fr 
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .falling-word{top:0;left:0;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
 @media(max-width:700px), (pointer:coarse) and (max-height:600px){
- body{background:linear-gradient(#bfe9fa 0 120px,#e6f4ce 120px 100%);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
  header,main{padding:10px;max-width:100%}header{gap:10px;padding-top:max(12px,env(safe-area-inset-top))}header svg{width:44px;height:44px}h1{font-size:clamp(22px,6vw,32px)}.subtitle{font-size:13px;line-height:1.35}
  .levelbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}.level{padding:8px 5px;min-height:44px;font-size:14px;line-height:1.2}.sound-toggle{grid-column:1/-1;margin:0}.stats{gap:5px;margin:6px 0}.stat{padding:5px 7px;min-width:0}.stat small{font-size:11px}.stat strong{font-size:22px}.clockbar{height:7px}
  .startbox{padding:12px 16px;margin-top:12px}.startbox h2{font-size:23px}.startbox p{font-size:15px}.startbox #start{min-height:56px;width:100%;font-size:21px;margin-top:8px}.shooter-mode label{min-height:44px;display:flex;align-items:center;gap:8px}.shooter-mode input{width:20px;height:20px;flex-shrink:0}
  .action{min-height:44px;padding:7px 9px}.toolbar{display:grid;grid-template-columns:1fr 1fr 44px;gap:7px;margin:8px 0}.toolbar .action{font-size:13px;padding:6px 5px}.toolbar .progress{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;font-size:12px}.track{height:10px}#gameSound{display:block;font-size:20px;padding:0;min-width:44px}
- body.game-running header,body.game-running .levelbar,body.game-running .land{display:none}body.game-running main{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}body.game-running #hud{position:sticky;top:0;z-index:20;background:#e6f4ce;padding:3px 0 5px;box-shadow:0 3px 0 #e6f4ce}body.game-running .rules{display:none}
+ body.game-running .game-header,body.game-running .levelbar,body.game-running .land{display:none}body.game-running main{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}body.game-running #hud{position:sticky;top:0;z-index:20;background:var(--page-ground,#edf5df);padding:3px 0 5px;box-shadow:0 3px 0 var(--page-ground,#edf5df)}body.game-running .rules{display:none}
  .notice{font-size:13px;min-height:44px;line-height:1.3;padding:6px 8px;margin:6px 0;display:flex;align-items:center;overflow-wrap:anywhere}
  .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}.board .panel{padding:5px;border-width:2px;border-top-width:5px;display:flex;flex-direction:column;min-height:0}.board h2{font-size:14px;line-height:1.25;margin:3px 0 6px}.board .words,.board .slots{display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 3px 5px;min-height:0;height:clamp(160px,calc(100dvh - 255px),760px);align-items:stretch}.board .word,.board .slot{min-height:48px;flex-shrink:0;font-size:14px;padding:6px;line-height:1.22;gap:5px;overflow-wrap:anywhere}.board .slot>span:not(.number):not(.check){min-width:0;overflow-wrap:anywhere}.board .placeholder{font-size:12px}.board .number{min-width:20px}.board .check{font-size:12px}.board .word.selected{outline-offset:-2px}.board #mobileSelected{display:block;grid-column:1/-1;font-size:13px;min-height:31px;background:#fff2ba;border:2px solid #b88d55;border-radius:4px;padding:5px 8px;line-height:1.25}.board .panel:focus-within{border-color:#5a883e}
  .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.choice-grid .word{font-size:16px;min-height:48px;padding:7px;overflow-wrap:anywhere}.choice-grid .word.found{opacity:.72}.panel#board2{padding:10px}.panel#board2 h2{font-size:17px}
@@ -114,7 +131,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header>div{flex:1;min-width:0}header>.sound-toggle{flex:0 0 auto;flex-direction:row;gap:6px;align-self:flex-start;margin-left:auto;min-height:44px;padding:8px 12px;font-size:14px;white-space:nowrap}
 @media(max-width:700px), (pointer:coarse) and (max-height:600px){header>.sound-toggle{width:44px;min-width:44px;height:44px;padding:0;gap:0;flex-direction:row;font-size:22px}header>.sound-toggle .sound-label{display:none}}
 
-.shooter-landscape{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.shooter-landscape{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;--scene-grass:var(--arena-grass,#79b74e);--scene-shade:var(--arena-grass-shade,#6ba944);--scene-soil:var(--arena-soil,#805337)}
 .shooter-arena[data-palette="meadow"]{--arena-sky:#c8efff;--arena-horizon:#def4c9;--arena-grass:#79b74e;--arena-grass-shade:#6ba944;--arena-soil:#805337;--arena-soil-shade:#966846}
 .shooter-arena[data-palette="birch"]{--arena-sky:#d0e5f7;--arena-horizon:#e7efcf;--arena-grass:#80a95a;--arena-grass-shade:#72994d;--arena-soil:#875e42;--arena-soil-shade:#9b6f4f}
 .shooter-arena[data-palette="taiga"]{--arena-sky:#cce6e6;--arena-horizon:#dcead4;--arena-grass:#6f9c5d;--arena-grass-shade:#618e52;--arena-soil:#76593f;--arena-soil-shade:#8a684b}
@@ -207,6 +224,8 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
 </style>
 </head>
 <body>
+<canvas class="page-landscape" id="pageLandscape" aria-hidden="true"></canvas>
+<div class="game-header">
 <header>
 <svg id="titleLogo" width="76" height="76" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
   <clipPath id="titleBlockB"><path clip-rule="evenodd" d="M1 1h10v1h2v1h1v4h-1v2h1v4h-1v1h-2v1H1zM5 4v3h5V4zM5 9v3h5V9z"/></clipPath>
@@ -219,6 +238,7 @@ header>.header-actions{flex:0 0 auto;align-self:flex-start;display:flex;align-it
 <div><h1>Výprava za slovy: B</h1><p class="subtitle">Vyber si kteroukoli z pěti výprav za <a href="#wordsOverview" id="openWordsOverview" aria-haspopup="dialog">vyjmenovanými slovy po B</a>. Získej poháry, diamant a titul mistra střelce!</p></div>
 <div class="header-actions"><button class="level sound-toggle" id="soundToggle" aria-pressed="true">🔊 Zvuk zapnutý</button><button type="button" class="level help-toggle" id="helpToggle" aria-label="Jak hra funguje – informace pro rodiče" title="Jak hra funguje – informace pro rodiče" aria-haspopup="dialog">?</button></div>
 </header>
+</div>
 <dialog class="parent-guide" id="parentGuide" aria-labelledby="guideTitle">
  <div class="guide-top"><h2 id="guideTitle">Jak hra funguje</h2><button type="button" class="level guide-close" id="guideClose" aria-label="Zavřít informace" autofocus>✕</button></div>
  <div class="guide-body">
@@ -903,6 +923,15 @@ document.addEventListener('visibilitychange',syncGameActivity);
 $('board1').addEventListener('pointerdown',()=>{if(!wordTouch)suppressWordClick=0},true);
 $('board1').addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressWordClick){e.preventDefault();e.stopImmediatePropagation();}},true);
 
+const pageLandscapeSeed=Math.floor(Math.random()*2**32);
+function drawPageLandscape(){
+  const canvas=$('pageLandscape');
+  const area=Number(document.body.dataset.pageArea)||1;
+  const seed=(pageLandscapeSeed+Math.imul(area,0x9e3779b9))>>>0;
+  drawPixelLandscape(canvas,canvas.clientWidth,canvas.clientHeight,0,seed,9);
+}
+window.addEventListener('resize',drawPageLandscape);
+
 function prepare(n,round=1,carry=3){
   if(!Number.isInteger(n)||n<1||n>5)return;
   cancelWordTouch();
@@ -913,6 +942,10 @@ function prepare(n,round=1,carry=3){
   pausedAnimations=[];
   $('pauseNotice').hidden=true;
   level=n; shooterRound=n===4?round:1; initialLives=n===4?Math.max(1,Math.min(MAX_LIVES,carry)):3; heartsCaught=0; $('nextRound').hidden=true; $('roundNote').hidden=true; phase='ready';document.body.classList.remove('game-running','level-1','level-2','level-3','level-4','level-5');window.scrollTo(0,0);
+  if(document.body.dataset.pageArea!==String(n)){
+    document.body.dataset.pageArea=String(n);
+    drawPageLandscape();
+  }
   placed.clear(); selected=dragged=null;bridgeQuestions=[];bridgeIndex=bridgeClean=0;
   bridgeDirty.clear();bridgeSolved.clear();lastResult=null;
   errors=hints=penalty=finalTime=0;
@@ -1204,19 +1237,17 @@ function reflowShooterWords(e,lanes){
   }
 }
 
-function drawShooterLandscape(width,height,ground){
+function drawPixelLandscape(canvas,width,height,ground,seed,pixel){
   if(width<1||height<=ground)return;
-  const canvas=$('shooterLandscape'),ctx=canvas.getContext('2d');
+  const ctx=canvas.getContext('2d');
   if(!ctx)return;
-  const pixel=6;
   const cols=canvas.width=Math.ceil(width/pixel);
   const rows=canvas.height=Math.ceil(height/pixel);
   const field=Math.round(rows*(height-ground)/height);
   const palette=getComputedStyle(canvas);
-  const grass=palette.getPropertyValue('--arena-grass').trim()||'#79b74e';
-  const shade=palette.getPropertyValue('--arena-grass-shade').trim()||'#6ba944';
-  const soil=palette.getPropertyValue('--arena-soil').trim()||'#805337';
-  let seed=shooterLandscapeSeed;
+  const grass=palette.getPropertyValue('--scene-grass').trim();
+  const shade=palette.getPropertyValue('--scene-shade').trim();
+  const soil=palette.getPropertyValue('--scene-soil').trim();
   const random=()=>{
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     return seed/2**32;
@@ -1297,7 +1328,7 @@ function stepShooter(){
   const ground=arena.querySelector('.shooter-ground').offsetHeight;
   const lanes=width>=580?3:2;
   const resized=!shooterGeometry||width!==shooterGeometry.width||height!==shooterGeometry.height||ground!==shooterGeometry.ground;
-  if(resized)drawShooterLandscape(width,height,ground);
+  if(resized)drawPixelLandscape($('shooterLandscape'),width,height,ground,shooterLandscapeSeed,6);
   if(resized||shooterWords.some(w=>!w.width)){
     const laneWidth=width/lanes;
     for(const w of shooterWords){
