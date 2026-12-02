@@ -94,6 +94,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .score-overview h2{margin:0;font-size:16px}
 .score-total{font-size:clamp(20px,4.4vw,28px);font-weight:850;font-variant-numeric:tabular-nums;color:#765416}
 .completion-count{font-size:13px;font-weight:650;color:#685d43}
+.score-rating{margin:8px auto 0;max-inline-size:60ch;font-size:14px;line-height:1.4;color:#51472e;text-wrap:pretty}
 .progress-footer{margin:24px 0 2px;text-align:center}
 .progress-footer .action{min-height:44px;font-size:13px}
 .game-running .progress-footer{display:none}
@@ -745,10 +746,25 @@ function timedScore(n,seconds,err,help,penaltySeconds){
  const over=Math.max(0,seconds+penaltySeconds-limits[n]);
  return Math.max(0,100-err*5-help*10-Math.min(20,Math.ceil(over/5)));
 }
+const scoreRatings=[
+ ['Výprava začíná','První slova čekají na objevení.'],
+ ['První stopy','Už máš v mapě první objevy.'],
+ ['Na správné cestě','Ve výpravě už nabíráš jistotu.'],
+ ['Dobré tempo','Tvoje mapa slov se pěkně plní.'],
+ ['Výprava v plném proudu','Už máš za sebou pořádný kus cesty.'],
+ ['Půl cesty k pokladu','Máš už polovinu možných bodů.'],
+ ['Po stopách pokladu','Tvoje úsilí se vyplácí. Poklad je zase blíž.'],
+ ['Zkušená výprava','Už máš spoustu bodů a na mapě zbývá jen kousek.'],
+ ['Poklad na dohled','Máš za sebou velký kus výpravy.'],
+ ['Poslední kroky','K plnému pokladu chybí už jen pár bodů.'],
+ ['Poklad objeven','Máš všech 500 bodů. Skvělá výprava!']
+];
+
 function showRecords(last=lastResult){
  const total=records.reduce((a,b)=>a+(b??0),0), completed=passed.filter(Boolean).length;
  const completion=completed===levelNames.length?'🏆 Všech 5 her splněno':'Splněno '+completed+' z '+levelNames.length+' her';
- const content=`<div class="score-overview"><h2>⭐ Celkové skóre</h2><strong class="score-total">${total} / 500</strong><span class="completion-count">${completion}</span></div>`;
+ const [rating,description]=scoreRatings[Math.floor(total/50)];
+ const content=`<div class="score-overview"><h2>⭐ Celkové skóre</h2><strong class="score-total">${total} / 500</strong><span class="completion-count">${completion}</span></div><p class="score-rating"><strong>${rating}.</strong> ${description}</p>`;
  for(const id of ['menuScore','finalScore']){
   $(id).innerHTML=(id==='finalScore'&&last!==null?`<p class="newscore">Tento pokus: ${last} / 100 bodů</p>`:'')+content;
  }
